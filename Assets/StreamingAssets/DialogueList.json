@@ -1,0 +1,169 @@
+{
+  "dialogues": [
+    {
+      "id": "bedroom_door_hint",
+      "lines": [
+        {
+          "type": "hint",
+          "text": "Click on objects to interact with them!"
+        }
+      ]
+    },
+    {
+      "id": "bart_intro",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "Bart",
+          "expression": "(Welcoming)",
+          "text": "Greetings, how was your night?"
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "(Calm)",
+          "text": "I had a good night's rest."
+        },
+        {
+          "type": "character",
+          "speaker": "Bart",
+          "expression": "(Smiling)",
+          "text": "Would you like a drink? It's on the house.",
+          "choices": [
+            {
+              "choiceText": "Yes, thank you.",
+              "nextDialogueId": "bart_accept_drink"
+            },
+            {
+              "choiceText": "No, thank you.",
+              "nextDialogueId": "bart_refuse_drink"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bart_accept_drink",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "(Curious)",
+          "text": "Yes, thank you. May I ask where I am?"
+        },
+        {
+          "type": "character",
+          "speaker": "Bart",
+          "expression": "(Matter-of-fact)",
+          "text": "No problem. You are in Rixbog tavern, have you not seen the sign outside when you came in last night?"
+        },
+        {
+          "type": "hint",
+          "text": "The bartender slides the glass across the table."
+        },
+        {
+          "type": "character",
+          "speaker": "Bart",
+          "expression": "(Smiling)",
+          "text": "Here is your drink."
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "(Grateful)",
+          "text": "Thank you."
+        },
+        {
+          "type": "hint",
+          "text": "You take a sip of the drink...",
+          "eventKey": "death:bart_drink"
+        }
+      ]
+    },
+    {
+      "id": "bart_refuse_drink",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "(Polite)",
+          "text": "No, thank you. May I ask where I am?"
+        },
+        {
+          "type": "character",
+          "speaker": "Bart",
+          "expression": "(Nodding)",
+          "text": "Alright. You are in Rixbog tavern, have you not seen the sign outside when you came in last night?"
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "(Tired)",
+          "text": "It was probably exhaustion."
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "(Confused)",
+          "text": "Weird, I can't recall anything before this morning..."
+        },
+        {
+          "type": "character",
+          "speaker": "Bart",
+          "expression": "(Observant)",
+          "text": "Were you supposed to meet that person over there? He has been staring at us for a while now.",
+          "eventKey": "anim:bart_point"
+        },
+        {
+          "type": "hint",
+          "text": "Bart points to the drunkard, who after noticing you looking at him, starts to wave.",
+          "eventKey": "anim:drunkard_wave"
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "(Thoughtful)",
+          "text": "I think so, thank you for telling me."
+        }
+      ]
+    },
+    {
+      "id": "drunkard_intro",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "(Hesitant)",
+          "text": "Hello..."
+        },
+        {
+          "type": "character",
+          "speaker": "Drunkard",
+          "expression": "(Slurring)",
+          "text": "Hic... you're finally here! Took your sweet time, huh..."
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "(Apologetic)",
+          "text": "I apologize for my tardiness."
+        },
+        {
+          "type": "character",
+          "speaker": "Drunkard",
+          "expression": "(Cheerful)",
+          "text": "What 're you being so formal for... I thought we're best pals! Here, sit, sit!"
+        }
+      ]
+    },
+    {
+      "id": "sus_food_anger",
+      "lines": [
+        {
+          "type": "hint",
+          "text": "The food smells awful! The enemy grows furious!"
+        }
+      ]
+    }
+  ]
+}

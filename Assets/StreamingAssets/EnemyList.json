@@ -1,0 +1,20 @@
+{
+  "enemies": [
+    {
+      "id": 0,
+      "name": "Wolf",
+      "description": "A large wolf.",
+      "hp": 4,
+      "dmg": 1,
+      "spritePath": "Sprites/Enemies/CellarHound/combat.png"
+    },
+    {
+      "id": 1,
+      "name": "Wolf King",
+      "description": "The King of the wolves.",
+      "hp": 6,
+      "dmg": 2,
+      "spritePath": "Sprites/Enemies/BitterShade/combat.png"
+    }
+  ]
+}

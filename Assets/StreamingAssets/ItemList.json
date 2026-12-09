@@ -1,0 +1,69 @@
+{
+  "items": [
+    {
+      "id": "berry",
+      "name": "Wild Berry",
+      "description": "Eat one or more to restore 1 HP each.",
+      "stackable": true,
+      "category": "Berry",
+      "HP": 1,
+      "ATK": 0,
+      "AOE": 0,
+      "dialogueKey": "",
+      "iconImagePath": "stuff/items/icons/fruit.png",
+      "gameImagePath": "stuff/items/sprites/fruit.png"
+    },
+    {
+      "id": "old_axe",
+      "name": "Old Axe",
+      "description": "A rusty and dull axe the woodworker in town gave you.",
+      "stackable": false,
+      "category": "EquipWeapon",
+      "HP": 0,
+      "ATK": 2,
+      "AOE": 1,
+      "dialogueKey": "",
+      "iconImagePath": "stuff/items/icons/axe.png",
+      "gameImagePath": "stuff/items/sprites/axe.png"
+    },
+    {
+      "id": "sword",
+      "name": "Iron Sword",
+      "description": "Sharp and shiny.",
+      "stackable": false,
+      "category": "EquipWeapon",
+      "HP": 0,
+      "ATK": 4,
+      "AOE": 2,
+      "dialogueKey": "",
+      "iconImagePath": "stuff/items/icons/sword.png",
+      "gameImagePath": "stuff/items/sprites/sword.png"
+    },
+    {
+      "id": "sus_food",
+      "name": "Suspicious Food",
+      "description": "It looks a little weird..",
+      "stackable": true,
+      "category": "ClearExceptAngered",
+      "HP": 0,
+      "ATK": 0,
+      "AOE": 0,
+      "dialogueKey": "sus_food_anger",
+      "iconImagePath": "stuff/items/icons/sus_food.png",
+      "gameImagePath": "stuff/items/sprites/sus_food.png"
+    },
+    {
+      "id": "money",
+      "name": "A Little Money",
+      "description": "The drunkard used most of it on more beer...",
+      "stackable": false,
+      "category": "Dialogue",
+      "HP": 0,
+      "ATK": 0,
+      "AOE": 0,
+      "dialogueKey": "token_hint",
+      "iconImagePath": "stuff/items/icons/money.png",
+      "gameImagePath": "stuff/items/sprites/money.png"
+    }
+  ]
+}
