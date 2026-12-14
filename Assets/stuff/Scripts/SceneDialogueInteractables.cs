@@ -53,9 +53,11 @@ public class SceneDialogueInteractables : MonoBehaviour
     [Header("Per-Scene NPCs & Dialogue Triggers")]
     public List<DialogueInteractableEntry> interactables = new List<DialogueInteractableEntry>();
 
-    [Header("Click Settings")]
+    [Header("Click & Position Settings")]
     public Camera uiCamera;
     public bool blockWhenPointerOverUI = false;
+    [Tooltip("If player is already within this distance of standLocation, start dialogue immediately without walking.")]
+    public float samePositionThreshold = 0.05f;
     public bool showGizmos = true;
     public bool logInteractableDebug = true;
 
@@ -88,7 +90,8 @@ public class SceneDialogueInteractables : MonoBehaviour
 
     private void Update()
     {
-        if (!autoStartTriggered && !string.IsNullOrEmpty(autoStartDialogueIdOnEntry))
+        bool entranceDone = sceneFlow == null || sceneFlow.EntranceComplete;
+        if (!autoStartTriggered && entranceDone && !string.IsNullOrEmpty(autoStartDialogueIdOnEntry))
         {
             if (player != null && player.CanInteractWithWorld && DialogueManager.Instance != null)
             {
@@ -126,23 +129,30 @@ public class SceneDialogueInteractables : MonoBehaviour
 
                     entry.hasTriggered = true;
 
-                    if (entry.walkToNpcBeforeTalking && sceneFlow != null)
-                    {
-                        Vector3 dest = entry.standLocation != null
-                            ? entry.standLocation.position
-                            : entry.standPosition;
+                    Vector3 dest = entry.standLocation != null
+                        ? entry.standLocation.position
+                        : entry.standPosition;
 
+                    bool alreadyAtSpot = (player.transform.position - dest).sqrMagnitude <= (samePositionThreshold * samePositionThreshold);
+
+                    if (entry.walkToNpcBeforeTalking && !alreadyAtSpot && sceneFlow != null)
+                    {
                         sceneFlow.EnqueueDialogueWalk(dest, () =>
                         {
+                            player.ResetToStandingVisuals();
                             if (DialogueManager.Instance != null)
                             {
                                 DialogueManager.Instance.StartDialogue(entry.dialogueId);
                             }
                         });
                     }
-                    else if (DialogueManager.Instance != null)
+                    else
                     {
-                        DialogueManager.Instance.StartDialogue(entry.dialogueId);
+                        player.ResetToStandingVisuals();
+                        if (DialogueManager.Instance != null)
+                        {
+                            DialogueManager.Instance.StartDialogue(entry.dialogueId);
+                        }
                     }
                     break;
                 }

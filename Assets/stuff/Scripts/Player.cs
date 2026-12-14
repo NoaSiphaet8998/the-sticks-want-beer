@@ -93,6 +93,8 @@ public class Player : MonoBehaviour
     [SerializeField] private PlayerFlowState currentState = PlayerFlowState.Waiting;
     public SpriteRenderer defaultSpriteRenderer;
     public Animator defaultAnimator;
+    [Tooltip("Standing sprite applied when stopping to interact; also clears flipX.")]
+    public Sprite standingSprite;
 
     [Tooltip("Child SpriteRenderer/Animator for leg/walking animations.")]
     public SpriteRenderer legsSpriteRenderer;
@@ -142,6 +144,11 @@ public class Player : MonoBehaviour
 
     private void Awake()
     {
+        isDead = false;
+        isDyingSequenceRunning = false;
+        isPlayingDeath = false;
+        isMoving = false;
+
         if (sceneFlow == null) { sceneFlow = FindAnyObjectByType<PlayerSceneFlow>(); }
         if (defaultSpriteRenderer == null) { defaultSpriteRenderer = GetComponent<SpriteRenderer>(); }
         if (defaultAnimator == null) { defaultAnimator = GetComponent<Animator>(); }
@@ -158,7 +165,7 @@ public class Player : MonoBehaviour
             blackFadeSprite.color = c;
             blackFadeSprite.gameObject.SetActive(false);
         }
-        // Inside Player.Awake(), add:
+
         if (hpDis == null) { hpDis = FindAnyObjectByType<PlayerHearts>(); }
         if (hpDis != null && hpDis.parent == null) { hpDis.parent = this; }
     }
@@ -187,7 +194,7 @@ public class Player : MonoBehaviour
         {
             PlayerHealthTracker.Instance.BindAndSyncScenePlayer(this);
         }
-        NotifyHealthChanged(); // Ensures hearts always reflect current HP after scene sync
+        NotifyHealthChanged();
         SyncEquippedWeaponVisuals();
     }
 
@@ -205,6 +212,35 @@ public class Player : MonoBehaviour
     {
         hp = Mathf.Clamp(value, 0, Mathf.Max(1, maxHP));
         NotifyHealthChanged();
+    }
+
+    public void ResetToStandingVisuals(SpriteRenderer activePartSr = null)
+    {
+        if (legsSpriteRenderer != null)
+        {
+            legsSpriteRenderer.flipX = false;
+            Vector3 lsc = legsSpriteRenderer.transform.localScale;
+            lsc.x = Mathf.Abs(initialLegsScaleX);
+            legsSpriteRenderer.transform.localScale = lsc;
+            if (standingSprite != null)
+            {
+                legsSpriteRenderer.sprite = standingSprite;
+            }
+        }
+        else if (activePartSr != null && standingSprite != null)
+        {
+            activePartSr.sprite = standingSprite;
+        }
+
+        if (activePartSr != null)
+        {
+            activePartSr.flipX = false;
+        }
+
+        if (defaultSpriteRenderer != null)
+        {
+            defaultSpriteRenderer.flipX = false;
+        }
     }
 
     public IEnumerator FadeFromBlackRoutine(float? customDuration = null)
@@ -364,6 +400,7 @@ public class Player : MonoBehaviour
         {
             if (state == PlayerFlowState.Entrance || state == PlayerFlowState.Walking)
             {
+                ResetToStandingVisuals();
                 SetState(PlayerFlowState.Waiting);
             }
             onComplete?.Invoke();
@@ -491,6 +528,7 @@ public class Player : MonoBehaviour
 
         if (state == PlayerFlowState.Entrance || state == PlayerFlowState.Walking)
         {
+            ResetToStandingVisuals(partSr);
             SetState(PlayerFlowState.Waiting);
         }
 

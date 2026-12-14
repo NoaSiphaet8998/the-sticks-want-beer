@@ -55,6 +55,14 @@ public class InventoryUI : MonoBehaviour
     public GameObject detailsPanel;
     public TMP_Text nameText;
     public TMP_Text descriptionText;
+    [Tooltip("Magnified showcase Image inside detailsPanel using the item's icon sprite.")]
+    public Image detailMagnifiedIconImage;
+    [Tooltip("Scale multiplier applied to detailMagnifiedIconImage when opened (1 = use RectTransform size as-is).")]
+    [Min(0.1f)]
+    public float magnifiedScaleMultiplier = 1f;
+    private Vector3 baseMagnifiedScale = Vector3.one;
+    private bool magnifiedScaleCached = false;
+
     [Tooltip("Shown only when inspecting a weapon; hidden for non-weapons.")]
     public TMP_Text singleAtkText;
     [Tooltip("Shown only when inspecting a weapon; hidden for non-weapons.")]
@@ -83,12 +91,36 @@ public class InventoryUI : MonoBehaviour
     [Tooltip("Button to cancel picking up the new item (throws out the incoming 9th item onto the game field).")]
     public Button cancelThrowOutButton;
 
-    [Header("Dropped Item Prefab Spawn (Supports Multiple Simultaneous Drops)")]
     [Tooltip("Prefab with DroppedItemWorldPickup instantiated when items are thrown out.")]
     public DroppedItemWorldPickup droppedItemPrefab;
+    [Tooltip("Reference object whose world position and scale are used for dropped items.")]
     public Transform thrownSpawnPoint;
-    public float multiDropHorizontalSpacing = 24f;
+    [Tooltip("Offset to the right, multiplied by thrownSpawnPoint's scale/size.")]
+    public float dropOffsetRightMultiplier = 0.5f;
+    [Tooltip("Offset downward, multiplied by thrownSpawnPoint's scale/size.")]
+    public float dropOffsetDownMultiplier = 0.5f;
+    [Tooltip("Multiplier applied to thrownSpawnPoint's scale before adding droppedScaleOffset.")]
+    public float droppedScaleMultiplier = 1f;
+    [Tooltip("Additive scale offset added to the dropped object's scale.")]
+    public Vector3 droppedScaleOffset = Vector3.zero;
+    [Tooltip("Optional separate GameObject whose lossyScale multiplies the dropped item's scale AFTER droppedScaleOffset.")]
+    public Transform scaleReferenceObject;
+
+    [Header("Dropped Item Walk-To Offsets")]
+    [Tooltip("Fallback offset from the dropped item's position for the player to walk to.")]
+    public Vector3 defaultDroppedWalkOffset = new Vector3(-24f, 0f, 0f);
+    [Tooltip("Per-item walk-to offsets for items with different sprite sizes.")]
+    public List<ItemWalkOffsetEntry> itemWalkOffsets = new List<ItemWalkOffsetEntry>();
+
     public Camera worldOrUiCamera;
+    [Serializable]
+    public class ItemWalkOffsetEntry
+    {
+        [Tooltip("Must match item id in ItemList.json (e.g. 'berry', 'old_axe', 'sword').")]
+        public string itemId;
+        [Tooltip("Offset from the dropped item's world position that the player walks to.")]
+        public Vector3 walkToOffset = new Vector3(-24f, 0f, 0f);
+    }
 
     [Header("Debug")]
     public bool logUiDebug = true;
@@ -97,7 +129,9 @@ public class InventoryUI : MonoBehaviour
     private string pendingIncomingItemId;
     private int pendingIncomingAmount;
     private bool isThrowOutActive = false;
-    private int activeDroppedCount = 0;
+
+    public bool IsBlockingOverlayOpen =>
+        isThrowOutActive || (detailsPanel != null && detailsPanel.activeInHierarchy);
 
     private void OnEnable()
     {
@@ -190,9 +224,28 @@ public class InventoryUI : MonoBehaviour
         }
     }
 
+    private Transform ResolveSpawnPoint(string namae)
+    {
+        if (player != null && player.legsSpriteRenderer != null)
+        {
+            return player.legsSpriteRenderer.transform;
+        }
+
+        SpriteRenderer[] allSprites = FindObjectsByType<SpriteRenderer>();
+        for (int i = 0; i < allSprites.Length; i++)
+        {
+            if (allSprites[i] != null && allSprites[i].gameObject.name == namae)
+            {
+                return allSprites[i].transform;
+            }
+        }
+
+        GameObject foundObj = GameObject.Find(namae);
+        return foundObj != null ? foundObj.transform : null;
+    }
+
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        activeDroppedCount = 0;
         BindSceneReferences();
         CloseDetails();
         CloseThrowOutPopup();
@@ -210,6 +263,16 @@ public class InventoryUI : MonoBehaviour
         if (logUiDebug)
         {
             Debug.Log($"[InventoryUI] BindSceneReferences -> itemSystem={(itemSystem != null)}, fightState={(itemSystem?.fightState != null)}, player={(player != null)}");
+        }
+        Transform legsTransform = ResolveSpawnPoint("Legs");
+        if (legsTransform != null)
+        {
+            thrownSpawnPoint = legsTransform;
+        }
+        Transform playerTransform = ResolveSpawnPoint("Player");
+        if (playerTransform != null)
+        {
+            scaleReferenceObject = playerTransform;
         }
     }
 
@@ -285,6 +348,22 @@ public class InventoryUI : MonoBehaviour
         }
     }
 
+    public Vector3 GetWalkToOffsetForItem(string itemId)
+    {
+        if (!string.IsNullOrEmpty(itemId) && itemWalkOffsets != null)
+        {
+            for (int i = 0; i < itemWalkOffsets.Count; i++)
+            {
+                ItemWalkOffsetEntry entry = itemWalkOffsets[i];
+                if (entry != null && string.Equals(entry.itemId, itemId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return entry.walkToOffset;
+                }
+            }
+        }
+        return defaultDroppedWalkOffset;
+    }
+
     public void SpawnThrownItemInGameField(string thrownItemId, int amount)
     {
         if (InventoryManager.Instance == null || string.IsNullOrEmpty(thrownItemId)) { return; }
@@ -295,12 +374,48 @@ public class InventoryUI : MonoBehaviour
         }
 
         Sprite gameSprite = InventoryManager.Instance.GetGameSprite(thrownItemId);
-        Vector3 basePos = thrownSpawnPoint != null ? thrownSpawnPoint.position : Vector3.zero;
-        Vector3 offset = new Vector3(activeDroppedCount * multiDropHorizontalSpacing, 0f, 0f);
-        activeDroppedCount++;
+        if (gameSprite == null)
+        {
+            gameSprite = InventoryManager.Instance.GetIconSprite(thrownItemId);
+        }
 
-        DroppedItemWorldPickup instance = Instantiate(droppedItemPrefab, basePos + offset, Quaternion.identity);
-        instance.Initialize(thrownItemId, amount, gameSprite, basePos + offset, player, sceneFlow, worldOrUiCamera);
+        Vector3 basePos = thrownSpawnPoint != null ? thrownSpawnPoint.position : Vector3.zero;
+        Vector3 refScale = thrownSpawnPoint != null ? thrownSpawnPoint.lossyScale : Vector3.one;
+
+        float unitWidth = Mathf.Abs(refScale.x) > 0.0001f ? Mathf.Abs(refScale.x) : 1f;
+        float unitHeight = Mathf.Abs(refScale.y) > 0.0001f ? Mathf.Abs(refScale.y) : 1f;
+
+        RectTransform spawnRect = thrownSpawnPoint != null ? thrownSpawnPoint.GetComponent<RectTransform>() : null;
+        if (spawnRect != null && spawnRect.GetComponentInParent<Canvas>() != null)
+        {
+            if (Mathf.Abs(spawnRect.rect.width) > 0.001f) { unitWidth = Mathf.Abs(spawnRect.rect.width * refScale.x); }
+            if (Mathf.Abs(spawnRect.rect.height) > 0.001f) { unitHeight = Mathf.Abs(spawnRect.rect.height * refScale.y); }
+        }
+
+        Vector3 offset = new Vector3(
+            dropOffsetRightMultiplier * unitWidth,
+            -dropOffsetDownMultiplier * unitHeight,
+            0f
+        );
+
+        Vector3 scaledWithOffset = new Vector3(
+            refScale.x * droppedScaleMultiplier + droppedScaleOffset.x,
+            refScale.y * droppedScaleMultiplier + droppedScaleOffset.y,
+            refScale.z * droppedScaleMultiplier + droppedScaleOffset.z
+        );
+
+        Vector3 multScale = scaleReferenceObject != null ? scaleReferenceObject.lossyScale : Vector3.one;
+        Vector3 finalScale = new Vector3(
+            scaledWithOffset.x * multScale.x,
+            scaledWithOffset.y * multScale.y,
+            scaledWithOffset.z * multScale.z
+        );
+
+        Vector3 spawnPos = basePos + offset;
+        Vector3 walkDest = spawnPos + GetWalkToOffsetForItem(thrownItemId);
+
+        DroppedItemWorldPickup instance = Instantiate(droppedItemPrefab, spawnPos, Quaternion.identity);
+        instance.Initialize(thrownItemId, amount, gameSprite, spawnPos, walkDest, finalScale, player, sceneFlow, worldOrUiCamera);
     }
 
     public void OpenThrowOutPopup(string incomingItemId, int incomingAmount)
@@ -422,10 +537,24 @@ public class InventoryUI : MonoBehaviour
 
         inspectedItemId = itemId;
 
-        if (detailsPanel != null) { detailsPanel.SetActive(true); }
+        if (detailsPanel != null){ detailsPanel.SetActive(true); }
         if (berrySliderPanel != null) { berrySliderPanel.SetActive(false); }
         if (nameText != null) { nameText.text = def.name; }
         if (descriptionText != null) { descriptionText.text = def.description; }
+
+        if (detailMagnifiedIconImage != null)
+        {
+            if (!magnifiedScaleCached)
+            {
+                baseMagnifiedScale = detailMagnifiedIconImage.rectTransform.localScale;
+                magnifiedScaleCached = true;
+            }
+
+            Sprite iconSprite = InventoryManager.Instance.GetIconSprite(itemId);
+            detailMagnifiedIconImage.sprite = iconSprite;
+            detailMagnifiedIconImage.enabled = iconSprite != null;
+            detailMagnifiedIconImage.rectTransform.localScale = baseMagnifiedScale * magnifiedScaleMultiplier;
+        }
 
         bool isWeapon = def.category == "EquipWeapon";
         if (singleAtkText != null)
@@ -501,6 +630,11 @@ public class InventoryUI : MonoBehaviour
         if (berrySliderPanel != null) { berrySliderPanel.SetActive(false); }
         if (singleAtkText != null) { singleAtkText.gameObject.SetActive(false); }
         if (aoeAtkText != null) { aoeAtkText.gameObject.SetActive(false); }
+        if (detailMagnifiedIconImage != null)
+        {
+            detailMagnifiedIconImage.sprite = null;
+            detailMagnifiedIconImage.enabled = false;
+        }
         ApplyDetailsButtonGroup(DetailsButtonMode.None);
         if (detailsPanel != null) { detailsPanel.SetActive(false); }
     }

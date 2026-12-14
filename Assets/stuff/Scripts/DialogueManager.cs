@@ -5,6 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 [Serializable]
 public class DialogueChoiceData
@@ -23,6 +24,10 @@ public class DialogueLineData
     [TextArea(2, 5)]
     public string text = "";
     public string eventKey = "";
+    [Tooltip("Optional item ID from ItemList.json granted as soon as this line appears.")]
+    public string giveItemId = "";
+    [Min(1)]
+    public int giveItemAmount = 1;
     public List<DialogueChoiceData> choices = new List<DialogueChoiceData>();
 }
 
@@ -67,6 +72,7 @@ public class DialogueManager : MonoBehaviour
     [Header("Input & Scene References")]
     public Player player;
     public ItemSystem itemSystem;
+    public InventoryUI inventoryUI;
     [Tooltip("Prevents the click that started the dialogue from immediately skipping line 0.")]
     public float clickCooldown = 0.08f;
 
@@ -136,6 +142,7 @@ public class DialogueManager : MonoBehaviour
                 subscribedItemSystem.OnDialogueTriggered += StartDialogue;
             }
         }
+        if (inventoryUI == null) { inventoryUI = FindAnyObjectByType<InventoryUI>(); }
     }
 
     private void UnbindItemSystem()
@@ -215,11 +222,42 @@ public class DialogueManager : MonoBehaviour
         if (!IsDialogueActive || IsWaitingForChoice) { return; }
         if (Time.unscaledTime < nextAllowedClickTime) { return; }
 
+        // Do not advance dialogue while inventory details / throw-out popup is open
+        if (inventoryUI != null && inventoryUI.IsBlockingOverlayOpen) { return; }
+
         if (Input.GetMouseButtonDown(0))
         {
+            // Ignore clicks that hit interactive UI buttons (e.g., inventory slots or Cancel/Close)
+            if (IsPointerOverInteractiveUI()) { return; }
+
             nextAllowedClickTime = Time.unscaledTime + clickCooldown;
             OnCurrentLineCompleted();
         }
+    }
+
+    private bool IsPointerOverInteractiveUI()
+    {
+        if (EventSystem.current == null) { return false; }
+
+        PointerEventData eventData = new PointerEventData(EventSystem.current)
+        {
+            position = Input.mousePosition
+        };
+
+        List<RaycastResult> results = new List<RaycastResult>();
+        EventSystem.current.RaycastAll(eventData, results);
+
+        for (int i = 0; i < results.Count; i++)
+        {
+            GameObject hit = results[i].gameObject;
+            if (hit == null) { continue; }
+            if (hit.GetComponentInParent<Selectable>() != null)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void OnCurrentLineCompleted()
@@ -235,6 +273,12 @@ public class DialogueManager : MonoBehaviour
         {
             ExecuteDialogueEvent(finishedLine.eventKey);
             if (!IsDialogueActive) { return; }
+        }
+
+        if (finishedLine.choices != null && finishedLine.choices.Count > 0)
+        {
+            ShowChoices(finishedLine.choices);
+            return;
         }
 
         AdvanceToNextLine();
@@ -255,6 +299,8 @@ public class DialogueManager : MonoBehaviour
 
     private void DisplayLine(DialogueLineData line)
     {
+        HideChoices();
+
         bool isHint = string.Equals(line.type, "hint", StringComparison.OrdinalIgnoreCase);
 
         if (isHint)
@@ -272,24 +318,29 @@ public class DialogueManager : MonoBehaviour
             if (characterDialogueText != null) { characterDialogueText.text = line.text ?? ""; }
         }
 
+        if (!string.IsNullOrEmpty(line.giveItemId) && InventoryManager.Instance != null)
+        {
+            int amt = Mathf.Max(1, line.giveItemAmount);
+            bool added = InventoryManager.Instance.AddItem(line.giveItemId, amt);
+            if (logDialogueDebug)
+            {
+                Debug.Log($"[DialogueManager] Granted item '{line.giveItemId}' x{amt} on line display (added={added}).");
+            }
+        }
+
         if (!string.IsNullOrEmpty(line.eventKey) && line.eventKey.StartsWith("anim:", StringComparison.OrdinalIgnoreCase))
         {
             OnDialogueEvent?.Invoke(line.eventKey);
-        }
-
-        if (line.choices != null && line.choices.Count > 0)
-        {
-            ShowChoices(line.choices);
-        }
-        else
-        {
-            HideChoices();
         }
     }
 
     private void ShowChoices(List<DialogueChoiceData> choices)
     {
         IsWaitingForChoice = true;
+
+        if (characterDialoguePanel != null) { characterDialoguePanel.SetActive(false); }
+        if (systemHintPanel != null) { systemHintPanel.SetActive(false); }
+
         if (choiceGroupRoot != null) { choiceGroupRoot.SetActive(true); }
 
         if (choiceButtons == null) { return; }

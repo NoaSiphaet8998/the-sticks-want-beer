@@ -85,20 +85,19 @@ public class PlayerHealthTracker : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (resetOnSceneBuildIndex >= 0 && scene.buildIndex == resetOnSceneBuildIndex && refillOnResetScene)
+        bool isResetScene = resetOnSceneBuildIndex >= 0 && scene.buildIndex == resetOnSceneBuildIndex && refillOnResetScene;
+        if (isResetScene)
         {
-            hasRecordedState = false;
+            savedMaxHP = Mathf.Max(1, savedMaxHP);
+            savedHP = savedMaxHP;
+            hasRecordedState = true;
             if (logHealthDebug)
             {
-                Debug.Log($"[PlayerHealthTracker] Loaded reset scene '{scene.name}' (index {scene.buildIndex}); clearing recorded HP so Player starts full.");
-            }
-            if (saveToJsonOnSceneLoad)
-            {
-                SaveToJson();
+                Debug.Log($"[PlayerHealthTracker] Loaded reset scene '{scene.name}' (index {scene.buildIndex}); refilling HP to {savedHP}/{savedMaxHP}.");
             }
         }
 
-        BindAndSyncScenePlayer();
+        BindAndSyncScenePlayer(forceRefillToMax: isResetScene);
 
         if (saveToJsonOnSceneLoad)
         {
@@ -173,7 +172,7 @@ public class PlayerHealthTracker : MonoBehaviour
         }
     }
 
-    public void BindAndSyncScenePlayer(Player targetPlayer = null)
+    public void BindAndSyncScenePlayer(Player targetPlayer = null, bool forceRefillToMax = false)
     {
         Player found = targetPlayer != null ? targetPlayer : FindAnyObjectByType<Player>();
         if (found == null) { return; }
@@ -185,7 +184,20 @@ public class PlayerHealthTracker : MonoBehaviour
             boundPlayer.OnHealthChanged += HandlePlayerHealthChanged;
         }
 
-        if (!hasRecordedState)
+        if (forceRefillToMax)
+        {
+            int targetMax = Mathf.Max(1, savedMaxHP > 0 ? savedMaxHP : boundPlayer.maxHP);
+            boundPlayer.maxHP = targetMax;
+            boundPlayer.hp = targetMax;
+            savedMaxHP = targetMax;
+            savedHP = targetMax;
+            hasRecordedState = true;
+            if (logHealthDebug)
+            {
+                Debug.Log($"[PlayerHealthTracker] Refilled '{boundPlayer.name}' to full HP={boundPlayer.hp}/{boundPlayer.maxHP}");
+            }
+        }
+        else if (!hasRecordedState)
         {
             savedMaxHP = Mathf.Max(1, boundPlayer.maxHP);
             savedHP = Mathf.Clamp(boundPlayer.hp, 0, savedMaxHP);

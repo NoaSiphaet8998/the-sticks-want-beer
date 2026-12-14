@@ -10,6 +10,15 @@
       ]
     },
     {
+      "id": "bedroom_chest_hint",
+      "lines": [
+        {
+          "type": "hint",
+          "text": "You can store items from your inventory in the chest!"
+        }
+      ]
+    },
+    {
       "id": "bart_intro",
       "lines": [
         {
@@ -55,7 +64,7 @@
           "type": "character",
           "speaker": "Bart",
           "expression": "(Matter-of-fact)",
-          "text": "No problem. You are in Rixbog tavern, have you not seen the sign outside when you came in last night?"
+          "text": "No problem. You are in the Rixbog Tavern, had you not seen the sign outside when you came in last night?"
         },
         {
           "type": "hint",
@@ -75,7 +84,7 @@
         },
         {
           "type": "hint",
-          "text": "You take a sip of the drink...",
+          "text": "MC drinks.",
           "eventKey": "death:bart_drink"
         }
       ]
@@ -93,7 +102,7 @@
           "type": "character",
           "speaker": "Bart",
           "expression": "(Nodding)",
-          "text": "Alright. You are in Rixbog tavern, have you not seen the sign outside when you came in last night?"
+          "text": "Alright. You are in the Rixbog Tavern, had you not seen the sign outside when you came in last night?"
         },
         {
           "type": "character",
@@ -105,7 +114,7 @@
           "type": "character",
           "speaker": "MC",
           "expression": "(Confused)",
-          "text": "Weird, I can't recall anything before this morning..."
+          "text": "<i>Weird, I can't recall anything before this morning...</i>"
         },
         {
           "type": "character",
@@ -116,7 +125,7 @@
         },
         {
           "type": "hint",
-          "text": "Bart points to the drunkard, who after noticing you looking at him, starts to wave.",
+          "text": "Bart points to Drunkard, who after noticing that MC is looking at him, starts to wave.",
           "eventKey": "anim:drunkard_wave"
         },
         {
@@ -152,7 +161,228 @@
           "type": "character",
           "speaker": "Drunkard",
           "expression": "(Cheerful)",
-          "text": "What 're you being so formal for... I thought we're best pals! Here, sit, sit!"
+          "text": "What 're you being so formal for... I thought we're best pals! Here, sit, sit! Take a drink!"
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "",
+          "text": "No need, thank you. So, um... why am I called to this place?"
+        },
+        {
+          "type": "character",
+          "speaker": "Drunkard",
+          "expression": "",
+          "text": "Hmm? Hic... why? Ah right, your quest..."
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "",
+          "text": "What is this quest?"
+        },
+        {
+          "type": "character",
+          "speaker": "Drunkard",
+          "expression": "",
+          "text": "Getting a princess out of a tower."
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "",
+          "text": "Huh...?"
+        },
+        {
+          "type": "character",
+          "speaker": "Drunkard",
+          "expression": "",
+          "text": "There's a princess, uhh... in the northern... no, southern parts of the forests near the town..."
+        },
+        {
+          "type": "character",
+          "speaker": "Drunkard",
+          "expression": "",
+          "text": "So your job is to take her back!"
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "",
+          "text": "Okay..."
+        },
+        {
+          "type": "character",
+          "speaker": "Drunkard",
+          "expression": "",
+          "text": "Here's your funds.",
+          "giveItemId": "bag_of_coins",
+          "giveItemAmount": 1
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "",
+          "text": "... Are you sure this is all of the funds..."
+        },
+        {
+          "type": "character",
+          "speaker": "Drunkard",
+          "expression": "",
+          "text": "Ahahah... can't a guy enjoy a drink or two? I helped you out here!"
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "",
+          "text": "You're as annoying as always."
+        },
+        {
+          "type": "character",
+          "speaker": "Drunkard",
+          "expression": "",
+          "text": "Hic... I'll take that as a compliment."
+        }
+      ]
+    },
+    {
+      "id": "food_stall_intro",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "Food Stall Owner",
+          "expression": "",
+          "text": "Welcome! I've never seen you around here!"
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "",
+          "text": "Good afternoon, ma'am. I've just arrived here."
+        },
+        {
+          "type": "character",
+          "speaker": "Food Stall Owner",
+          "expression": "",
+          "text": "Oh, another traveller, how nice! Would you like to see our menu?"
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "",
+          "text": "Ah, sure, thank you.",
+          "choices": [
+            {
+              "choiceText": "What is that on the rack?",
+              "nextDialogueId": "food_stall_suspicious_food"
+            },
+            {
+              "choiceText": "Are there a lot of travellers around here?",
+              "nextDialogueId": "food_stall_newspaper_clipping"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "food_stall_suspicious_food",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "",
+          "text": "May I know what the item on the rack is?"
+        },
+        {
+          "type": "hint",
+          "text": "You point at a bowl on the rack. The stall owner looked over at it."
+        },
+        {
+          "type": "character",
+          "speaker": "Food Stall Owner",
+          "expression": "",
+          "text": "Ah, I was planning to get rid of it. I accidentally made the wrong order for a customer.."
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "",
+          "text": "Can I have that?"
+        },
+        {
+          "type": "character",
+          "speaker": "Food Stall Owner",
+          "expression": "",
+          "text": "Oh my, that is not for sale. It might have started to go bad..."
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "",
+          "text": "It's alright, I want that."
+        },
+        {
+          "type": "character",
+          "speaker": "Food Stall Owner",
+          "expression": "",
+          "text": "If you are sure... Since I was going to get rid of that, you can have it for free."
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "",
+          "text": "Thank you, ma'am.",
+          "giveItemId": "suspicious_food",
+          "giveItemAmount": 1
+        }
+      ]
+    },
+    {
+      "id": "food_stall_newspaper_clipping",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "",
+          "text": "Are there a lot of travellers around here? It seemed like you had another traveller as a customer earlier."
+        },
+        {
+          "type": "character",
+          "speaker": "Food Stall Owner",
+          "expression": "",
+          "text": "Ah, yes! Ever since our kingdom got turned into a republic, the tourism around our area has slowly improved!"
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "",
+          "text": "Got turned?"
+        },
+        {
+          "type": "character",
+          "speaker": "Food Stall Owner",
+          "expression": "",
+          "text": "There was a revolution to throw down the old king. It was quite messy and I doubted them at first, but things have turned out quite well for us! I have a newspaper clipping from back then, you can have it if you want."
+        },
+        {
+          "type": "character",
+          "speaker": "MC",
+          "expression": "",
+          "text": "I will accept that offer, thank you very much.",
+          "giveItemId": "newspaper_clipping",
+          "giveItemAmount": 1
+        }
+      ]
+    },
+    {
+      "id": "woodworker_intro",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "Woodworker",
+          "expression": "",
+          "text": "What do you want? If it's nothing important then don't bother me.",
+          "choices": []
         }
       ]
     },

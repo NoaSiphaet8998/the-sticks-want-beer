@@ -27,6 +27,13 @@ public class PlayerSceneFlow : MonoBehaviour
     [Header("Per-Scene Animation Presets")]
     public PlayerMotionPreset entrancePreset = new PlayerMotionPreset { label = "Entrance" };
     public PlayerMotionPreset exitPreset = new PlayerMotionPreset { label = "Exit" };
+    [Tooltip("Optional waypoints walked in order before exitPreset.startPosition / exitPreset starts (e.g. Midpoint A -> Midpoint B).")]
+    public List<Vector3> exitMidpoints = new List<Vector3>();
+    [Header("Exit Horizontal Midline")]
+    [Tooltip("If true, player moves vertically to exitMidlineY first, then horizontally toward the exit before playing exitPreset.")]
+    public bool useExitHorizontalMidline = false;
+    [Tooltip("World Y coordinate of the horizontal midline.")]
+    public float exitMidlineY = 0f;
     [Tooltip("Multiple possible death animations in this scene; matched by reason/enemy name or falls back to first entry.")]
     public List<SceneDeathAnimationEntry> sceneDeathAnimations = new List<SceneDeathAnimationEntry>();
 
@@ -96,6 +103,8 @@ public class PlayerSceneFlow : MonoBehaviour
     public bool IsExitQueued => exitQueued;
     public bool HasActiveCombatInScene =>
         fightState != null && enemies != null && enemies.MobCount > 0 && !enemies.AllDead;
+
+    public bool EntranceComplete => entranceComplete;
 
     private void Start()
     {
@@ -475,17 +484,20 @@ public class PlayerSceneFlow : MonoBehaviour
             }
             else if (act.kind == QueuedActionKind.WalkAndStartDialogue)
             {
-                PlayerMotionPreset walkPreset = BuildPickupWalkPreset("WalkToNPC", act.destination);
-                isWalkingForQueue = true;
-                yield return StartCoroutine(player.ExecutePresetRoutine(PlayerFlowState.Walking, walkPreset));
-                isWalkingForQueue = false;
-
-                if (actionQueue.Count == 0 && !exitingScene)
+                if ((player.transform.position - act.destination).sqrMagnitude > 0.001f)
                 {
-                    player.SetState(PlayerFlowState.Waiting);
-                }
+                    PlayerMotionPreset walkPreset = BuildPickupWalkPreset("WalkToNPC", act.destination);
+                    isWalkingForQueue = true;
+                    yield return StartCoroutine(player.ExecutePresetRoutine(PlayerFlowState.Walking, walkPreset));
+                    isWalkingForQueue = false;
 
-                act.onArriveCallback?.Invoke();
+                    if (actionQueue.Count == 0 && !exitingScene)
+                    {
+                        player.SetState(PlayerFlowState.Waiting);
+                    }
+
+                    act.onArriveCallback?.Invoke();
+                }
             }
             else if (act.kind == QueuedActionKind.WalkAndCollectDropped)
             {
@@ -634,6 +646,46 @@ public class PlayerSceneFlow : MonoBehaviour
     {
         exitingScene = true;
         player.battleActive = false;
+
+        if (useExitHorizontalMidline)
+        {
+            Vector3 currentPos = player.transform.position;
+            Vector3 midlineSpot = new Vector3(currentPos.x, exitMidlineY, currentPos.z);
+
+            if ((currentPos - midlineSpot).sqrMagnitude > 0.0001f)
+            {
+                PlayerMotionPreset walkToMidlineY = BuildPickupWalkPreset("WalkToExitMidlineY", midlineSpot);
+                walkToMidlineY.stepOrder = AsciiStepOrder.YThenX;
+                if (logFlowDebug)
+                {
+                    Debug.Log($"[PlayerSceneFlow] [3: Walking] Moving to horizontal midline Y={exitMidlineY} from {currentPos} -> {midlineSpot}.");
+                }
+                isWalkingForQueue = true;
+                yield return StartCoroutine(player.ExecutePresetRoutine(PlayerFlowState.Walking, walkToMidlineY));
+                isWalkingForQueue = false;
+            }
+
+            Vector3 exitHorizontalTarget = (exitPreset != null && exitPreset.overrideStartPosition)
+                ? new Vector3(exitPreset.startPosition.x, exitMidlineY, currentPos.z)
+                : new Vector3(
+                    (exitPreset != null && exitPreset.overrideEndPosition) ? exitPreset.endPosition.x : player.transform.position.x,
+                    exitMidlineY,
+                    currentPos.z
+                );
+
+            if ((player.transform.position - exitHorizontalTarget).sqrMagnitude > 0.0001f)
+            {
+                PlayerMotionPreset walkAlongMidlineX = BuildPickupWalkPreset("WalkAlongExitMidlineX", exitHorizontalTarget);
+                walkAlongMidlineX.stepOrder = AsciiStepOrder.XThenY;
+                if (logFlowDebug)
+                {
+                    Debug.Log($"[PlayerSceneFlow] [3: Walking] Moving along horizontal midline to {exitHorizontalTarget}.");
+                }
+                isWalkingForQueue = true;
+                yield return StartCoroutine(player.ExecutePresetRoutine(PlayerFlowState.Walking, walkAlongMidlineX));
+                isWalkingForQueue = false;
+            }
+        }
 
         if (exitPreset != null && exitPreset.overrideStartPosition)
         {

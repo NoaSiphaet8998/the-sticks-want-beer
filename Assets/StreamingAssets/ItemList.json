@@ -40,10 +40,10 @@
       "gameImagePath": "stuff/items/sprites/sword.png"
     },
     {
-      "id": "sus_food",
+      "id": "suspicious_food",
       "name": "Suspicious Food",
       "description": "It looks a little weird..",
-      "stackable": true,
+      "stackable": false,
       "category": "ClearExceptAngered",
       "HP": 0,
       "ATK": 0,
@@ -53,7 +53,7 @@
       "gameImagePath": "stuff/items/sprites/sus_food.png"
     },
     {
-      "id": "money",
+      "id": "bag_of_coins",
       "name": "A Little Money",
       "description": "The drunkard used most of it on more beer...",
       "stackable": false,
@@ -61,9 +61,22 @@
       "HP": 0,
       "ATK": 0,
       "AOE": 0,
-      "dialogueKey": "token_hint",
+      "dialogueKey": "",
       "iconImagePath": "stuff/items/icons/money.png",
       "gameImagePath": "stuff/items/sprites/money.png"
+    },
+    {
+      "id": "newspaper_clipping",
+      "name": "Newspaper Clipping",
+      "description": "It talks about how the last king, Bartholomew the Third, was overthrown by a group of rebels.",
+      "stackable": false,
+      "category": "Dialogue",
+      "HP": 0,
+      "ATK": 0,
+      "AOE": 0,
+      "dialogueKey": "",
+      "iconImagePath": "stuff/items/icons/news.png",
+      "gameImagePath": "stuff/items/sprites/news.png"
     }
   ]
 }

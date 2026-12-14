@@ -60,6 +60,13 @@ public class InventoryManager : MonoBehaviour
     /// </summary>
     public event Action<string, int> OnItemThrownOut;
 
+    /// <summary>
+    /// Fired after a full-inventory throw-out choice is made.
+    /// Parameters: (incomingItemId, incomingWasKept)
+    /// </summary>
+    public event Action<string, bool> OnThrowOutResolved;
+    public void NotifyThrowOutResolved(string incomingItemId, bool incomingKept) => OnThrowOutResolved?.Invoke(incomingItemId, incomingKept);
+
     private Dictionary<string, ItemDefinition> catalog = new Dictionary<string, ItemDefinition>();
     private Dictionary<string, Sprite> spriteCache = new Dictionary<string, Sprite>();
 
@@ -246,32 +253,34 @@ public class InventoryManager : MonoBehaviour
 
         if (!def.stackable)
         {
-            if (GetItemCount(itemId) > 0)
+            int addCount = Mathf.Max(1, amount);
+            int addedNow = 0;
+
+            for (int n = 0; n < addCount; n++)
             {
-                SyncDebugFields();
-                if (logInventoryDebug)
+                if (GetUsedSlotCount() >= MaxSlots)
                 {
-                    Debug.Log($"[InventoryManager] Non-stackable '{itemId}' already owned; slots used: {usedSlotCount}/{MaxSlots}");
+                    SyncDebugFields();
+                    if (logInventoryDebug)
+                    {
+                        Debug.LogWarning($"[InventoryManager] Inventory full ({GetUsedSlotCount()}/{MaxSlots}) when adding non-stackable '{itemId}'. Firing OnInventoryFull.");
+                    }
+                    OnInventoryFull?.Invoke(itemId, addCount - addedNow);
+                    if (addedNow > 0)
+                    {
+                        OnInventoryChanged?.Invoke();
+                    }
+                    return false;
                 }
-                return true;
+
+                ownedItems.Add(new InventorySlot { itemId = itemId, count = 1 });
+                addedNow++;
             }
 
-            if (currentUsed >= MaxSlots)
-            {
-                SyncDebugFields();
-                if (logInventoryDebug)
-                {
-                    Debug.LogWarning($"[InventoryManager] Inventory full ({currentUsed}/{MaxSlots}) when adding non-stackable '{itemId}'. Firing OnInventoryFull.");
-                }
-                OnInventoryFull?.Invoke(itemId, 1);
-                return false;
-            }
-
-            ownedItems.Add(new InventorySlot { itemId = itemId, count = 1 });
             SyncDebugFields();
             if (logInventoryDebug)
             {
-                Debug.Log($"[InventoryManager] Added non-stackable '{itemId}'. Slots used: {usedSlotCount}/{MaxSlots}");
+                Debug.Log($"[InventoryManager] Added {addedNow} non-stackable slot(s) of '{itemId}'. Slots used: {usedSlotCount}/{MaxSlots}");
             }
             OnInventoryChanged?.Invoke();
             return true;
@@ -350,6 +359,7 @@ public class InventoryManager : MonoBehaviour
             Debug.Log($"[InventoryManager] Replaced slot {slotIndex} with '{incomingItemId}'. Slots used: {usedSlotCount}/{MaxSlots}");
         }
         OnInventoryChanged?.Invoke();
+        OnThrowOutResolved?.Invoke(incomingItemId, true);
         return true;
     }
 

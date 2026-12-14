@@ -14,6 +14,15 @@ public class PlayerHearts : MonoBehaviour
         HeartUpdate();
     }
 
+    private void Update()
+    {
+        if (parent == null || parent.gameObject == null || !parent.gameObject.scene.IsValid())
+        {
+            BindToPlayer(FindAnyObjectByType<Player>());
+            HeartUpdate();
+        }
+    }
+
     private void OnDestroy()
     {
         if (parent != null)
@@ -49,7 +58,10 @@ public class PlayerHearts : MonoBehaviour
 
     public void HeartUpdate()
     {
-        if (parent == null) { BindToPlayer(); }
+        if (parent == null || parent.gameObject == null || !parent.gameObject.scene.IsValid())
+        {
+            BindToPlayer(FindAnyObjectByType<Player>());
+        }
         if (parent == null || objects == null || sprites == null || sprites.Length < 3) { return; }
 
         hp = parent.hp;
