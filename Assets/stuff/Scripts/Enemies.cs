@@ -107,6 +107,26 @@ public class Enemies : MonoBehaviour
         LoadEnemyCatalog();
         ApplyCatalogDataToMobs();
         CacheInitialStates();
+        RecordEncountersInMemoryBook();
+    }
+
+    private void RecordEncountersInMemoryBook()
+    {
+        if (mobList == null || mobList.Length == 0) { return; }
+
+        MemoryBookManager memoryBook = MemoryBookManager.Instance != null
+            ? MemoryBookManager.Instance
+            : FindAnyObjectByType<MemoryBookManager>();
+
+        if (memoryBook == null) { return; }
+
+        foreach (mob m in mobList)
+        {
+            if (m != null)
+            {
+                memoryBook.RecordMonsterEncounter(m.type);
+            }
+        }
     }
 
     public void LoadEnemyCatalog()

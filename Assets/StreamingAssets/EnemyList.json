@@ -6,7 +6,7 @@
       "description": "A large wolf.",
       "hp": 4,
       "dmg": 1,
-      "spritePath": "Sprites/Enemies/CellarHound/combat.png"
+      "spritePath": "stuff/characters/wolfie/wolf.png"
     },
     {
       "id": 1,
@@ -14,7 +14,7 @@
       "description": "The King of the wolves.",
       "hp": 6,
       "dmg": 2,
-      "spritePath": "Sprites/Enemies/BitterShade/combat.png"
+      "spritePath": "stuff/characters/wolf king/wolf king.png"
     }
   ]
 }

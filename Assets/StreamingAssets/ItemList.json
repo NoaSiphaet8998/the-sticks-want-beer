@@ -49,8 +49,8 @@
       "ATK": 0,
       "AOE": 0,
       "dialogueKey": "sus_food_anger",
-      "iconImagePath": "stuff/items/icons/sus_food.png",
-      "gameImagePath": "stuff/items/sprites/sus_food.png"
+      "iconImagePath": "stuff/items/icons/sus food.png",
+      "gameImagePath": "stuff/items/sprites/sus food.png"
     },
     {
       "id": "bag_of_coins",
@@ -75,8 +75,8 @@
       "ATK": 0,
       "AOE": 0,
       "dialogueKey": "",
-      "iconImagePath": "stuff/items/icons/news.png",
-      "gameImagePath": "stuff/items/sprites/news.png"
+      "iconImagePath": "stuff/items/icons/newspaper.png",
+      "gameImagePath": "stuff/items/sprites/newspaper.png"
     }
   ]
 }

@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/stuff/Scenes/bar.unity
     guid: 7782da8e3e50c8542b955bdbca77ac16
   - enabled: 1
+    path: Assets/stuff/Scenes/town.unity
+    guid: cb8305d54cd0bf848bc215e081f59e25
+  - enabled: 1
     path: Assets/stuff/Scenes/wolves1.unity
     guid: 3b0813070b3fa244bbdd0937c89f8f69
   m_configObjects: {}

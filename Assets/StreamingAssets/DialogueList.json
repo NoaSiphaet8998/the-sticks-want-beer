@@ -5,7 +5,10 @@
       "lines": [
         {
           "type": "hint",
-          "text": "Click on objects to interact with them!"
+          "text": "Click on objects to interact with them!",
+          "recordInMemory": false,
+          "memoryId": "",
+          "memorySpeakerId": ""
         }
       ]
     },
@@ -14,7 +17,10 @@
       "lines": [
         {
           "type": "hint",
-          "text": "You can store items from your inventory in the chest!"
+          "text": "You can store items from your inventory in the chest!",
+          "recordInMemory": false,
+          "memoryId": "",
+          "memorySpeakerId": ""
         }
       ]
     },
@@ -24,20 +30,29 @@
         {
           "type": "character",
           "speaker": "Bart",
-          "expression": "(Welcoming)",
-          "text": "Greetings, how was your night?"
+          "expression": "( ◡‿◡)",
+          "text": "Greetings, how was your night?",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_bart_01",
+          "memorySpeakerId": "bart"
         },
         {
           "type": "character",
-          "speaker": "MC",
-          "expression": "(Calm)",
-          "text": "I had a good night's rest."
+          "speaker": "You",
+          "expression": "( O‿O)",
+          "text": "I had a good night’s rest.",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_bart_02",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "character",
           "speaker": "Bart",
-          "expression": "(Smiling)",
-          "text": "Would you like a drink? It's on the house.",
+          "expression": "[](￣▽￣)*",
+          "text": "Would you like a drink? It’s on the house.",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_bart_03",
+          "memorySpeakerId": "bart",
           "choices": [
             {
               "choiceText": "Yes, thank you.",
@@ -56,36 +71,54 @@
       "lines": [
         {
           "type": "character",
-          "speaker": "MC",
-          "expression": "(Curious)",
-          "text": "Yes, thank you. May I ask where I am?"
+          "speaker": "You",
+          "expression": "( O - O)",
+          "text": "Yes, thank you. May I ask where I am?",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_bart_acc_01",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "character",
           "speaker": "Bart",
-          "expression": "(Matter-of-fact)",
-          "text": "No problem. You are in the Rixbog Tavern, had you not seen the sign outside when you came in last night?"
+          "expression": "（￣︶￣）",
+          "text": "No problem. You are in the Rixbog Tavern, had you not seen the sign outside when you came in last night?",
+          "recordInMemory": true,
+          "memoryId": "mem_tavern_bart_acc_02",
+          "memorySpeakerId": "bart"
         },
         {
           "type": "hint",
-          "text": "The bartender slides the glass across the table."
+          "text": "The bartender slides the glass across the table.",
+          "recordInMemory": false,
+          "memoryId": "",
+          "memorySpeakerId": ""
         },
         {
           "type": "character",
           "speaker": "Bart",
-          "expression": "(Smiling)",
-          "text": "Here is your drink."
+          "expression": "( ◡‿◡)",
+          "text": "Here is your drink.",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_bart_acc_03",
+          "memorySpeakerId": "bart"
         },
         {
           "type": "character",
-          "speaker": "MC",
-          "expression": "(Grateful)",
-          "text": "Thank you."
+          "speaker": "You",
+          "expression": "( O‿O)",
+          "text": "Thank you.",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_bart_acc_04",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "hint",
-          "text": "MC drinks.",
-          "eventKey": "death:bart_drink"
+          "text": "You drink.",
+          "eventKey": "death:bart_drink",
+          "recordInMemory": false,
+          "memoryId": "",
+          "memorySpeakerId": ""
         }
       ]
     },
@@ -94,45 +127,66 @@
       "lines": [
         {
           "type": "character",
-          "speaker": "MC",
-          "expression": "(Polite)",
-          "text": "No, thank you. May I ask where I am?"
+          "speaker": "You",
+          "expression": "( O - O)",
+          "text": "No, thank you. May I ask where I am?",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_bart_ref_01",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "character",
           "speaker": "Bart",
-          "expression": "(Nodding)",
-          "text": "Alright. You are in the Rixbog Tavern, had you not seen the sign outside when you came in last night?"
+          "expression": "( ◡‿◡)",
+          "text": "Alright. You are in the Rixbog Tavern, had you not seen the sign outside when you came in last night?",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_bart_ref_02",
+          "memorySpeakerId": "bart"
         },
         {
           "type": "character",
-          "speaker": "MC",
-          "expression": "(Tired)",
-          "text": "It was probably exhaustion."
+          "speaker": "You",
+          "expression": "( ◡_◡)",
+          "text": "It was probably exhaustion.",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_bart_ref_03",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "character",
-          "speaker": "MC",
-          "expression": "(Confused)",
-          "text": "<i>Weird, I can't recall anything before this morning...</i>"
+          "speaker": "You",
+          "expression": "(。﹏。)",
+          "text": "<i>Weird, I can’t recall anything before this morning…</i>",
+          "recordInMemory": true,
+          "memoryId": "mem_tavern_bart_ref_04",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "character",
           "speaker": "Bart",
-          "expression": "(Observant)",
+          "expression": "(￣▽￣)b",
           "text": "Were you supposed to meet that person over there? He has been staring at us for a while now.",
-          "eventKey": "anim:bart_point"
+          "eventKey": "anim:bart_point",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_bart_ref_05",
+          "memorySpeakerId": "bart"
         },
         {
           "type": "hint",
           "text": "Bart points to Drunkard, who after noticing that MC is looking at him, starts to wave.",
-          "eventKey": "anim:drunkard_wave"
+          "eventKey": "anim:drunkard_wave",
+          "recordInMemory": false,
+          "memoryId": "",
+          "memorySpeakerId": ""
         },
         {
           "type": "character",
-          "speaker": "MC",
-          "expression": "(Thoughtful)",
-          "text": "I think so, thank you for telling me."
+          "speaker": "You",
+          "expression": "( ◡‿◡)",
+          "text": "I think so, thank you for telling me.",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_bart_ref_06",
+          "memorySpeakerId": "mc"
         }
       ]
     },
@@ -141,107 +195,191 @@
       "lines": [
         {
           "type": "character",
-          "speaker": "MC",
-          "expression": "(Hesitant)",
-          "text": "Hello..."
+          "speaker": "You",
+          "expression": "( O‿O)",
+          "text": "Hello…",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_01",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "character",
           "speaker": "Drunkard",
-          "expression": "(Slurring)",
-          "text": "Hic... you're finally here! Took your sweet time, huh..."
+          "expression": "(´Д｀ )",
+          "text": "Hic… you’re finally here! Took your sweet time, huh…",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_02",
+          "memorySpeakerId": "drunkard"
         },
         {
           "type": "character",
-          "speaker": "MC",
-          "expression": "(Apologetic)",
-          "text": "I apologize for my tardiness."
-        },
-        {
-          "type": "character",
-          "speaker": "Drunkard",
-          "expression": "(Cheerful)",
-          "text": "What 're you being so formal for... I thought we're best pals! Here, sit, sit! Take a drink!"
-        },
-        {
-          "type": "character",
-          "speaker": "MC",
-          "expression": "",
-          "text": "No need, thank you. So, um... why am I called to this place?"
+          "speaker": "You",
+          "expression": "( O - O)",
+          "text": "I apologize for my tardiness.",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_03",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "character",
           "speaker": "Drunkard",
-          "expression": "",
-          "text": "Hmm? Hic... why? Ah right, your quest..."
+          "expression": "( ￣3￣)╭",
+          "text": "What ‘re you being so formal for… I thought we’re best pals! Here, sit, sit! Take a drink!",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_04",
+          "memorySpeakerId": "drunkard"
         },
         {
           "type": "character",
-          "speaker": "MC",
-          "expression": "",
-          "text": "What is this quest?"
-        },
-        {
-          "type": "character",
-          "speaker": "Drunkard",
-          "expression": "",
-          "text": "Getting a princess out of a tower."
-        },
-        {
-          "type": "character",
-          "speaker": "MC",
-          "expression": "",
-          "text": "Huh...?"
+          "speaker": "You",
+          "expression": "( O - O)",
+          "text": "No need, thank you. So, um… why am I called to this place?",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_05",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "character",
           "speaker": "Drunkard",
-          "expression": "",
-          "text": "There's a princess, uhh... in the northern... no, southern parts of the forests near the town..."
+          "expression": "(￣▽￣)”",
+          "text": "Hmm? Hic… why? Ah right, your quest…",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_06",
+          "memorySpeakerId": "drunkard"
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "(。o。)",
+          "text": "What is this quest?",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_07",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "character",
           "speaker": "Drunkard",
-          "expression": "",
-          "text": "So your job is to take her back!"
+          "expression": "( ￣3￣)",
+          "text": "Getting a princess out of a tower.",
+          "recordInMemory": true,
+          "memoryId": "mem_tavern_drunk_08",
+          "memorySpeakerId": "drunkard"
         },
         {
           "type": "character",
-          "speaker": "MC",
-          "expression": "",
-          "text": "Okay..."
+          "speaker": "You",
+          "expression": "( O - O)",
+          "text": "Huh…?",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_09",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "character",
           "speaker": "Drunkard",
-          "expression": "",
-          "text": "Here's your funds.",
+          "expression": "(￣y▽,￣)╭",
+          "text": "There's a princess, uhh… in the northern… no, southern parts of the forests near the town…",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_10",
+          "memorySpeakerId": "drunkard"
+        },
+        {
+          "type": "character",
+          "speaker": "Drunkard",
+          "expression": "(´▽｀ )",
+          "text": "So your job is to take her back!",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_11",
+          "memorySpeakerId": "drunkard"
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "（゜ー゜）",
+          "text": "Okay…",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_12",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Drunkard",
+          "expression": "( ￣3￣)╭",
+          "text": "Here’s your funds for your weapon...",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_13",
+          "memorySpeakerId": "drunkard"
+        },
+        {
+          "type": "character",
+          "speaker": "Drunkard",
+          "expression": "( ￣▽￣)”",
+          "text": "Just, uhh… give it to good old Ben later…",
           "giveItemId": "bag_of_coins",
-          "giveItemAmount": 1
+          "giveItemAmount": 1,
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_14",
+          "memorySpeakerId": "drunkard"
         },
         {
           "type": "character",
-          "speaker": "MC",
-          "expression": "",
-          "text": "... Are you sure this is all of the funds..."
-        },
-        {
-          "type": "character",
-          "speaker": "Drunkard",
-          "expression": "",
-          "text": "Ahahah... can't a guy enjoy a drink or two? I helped you out here!"
-        },
-        {
-          "type": "character",
-          "speaker": "MC",
-          "expression": "",
-          "text": "You're as annoying as always."
+          "speaker": "You",
+          "expression": "( O - O)",
+          "text": "... Are you sure this is all of the funds…",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_15",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "character",
           "speaker": "Drunkard",
-          "expression": "",
-          "text": "Hic... I'll take that as a compliment."
+          "expression": "( ￣▽￣)”",
+          "text": "Ahahah… can't a guy enjoy a drink or two? I helped you out here!",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_16",
+          "memorySpeakerId": "drunkard"
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "(O n O )",
+          "text": "You’re as annoying as always.",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_17",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Drunkard",
+          "expression": "( ￣3￣)",
+          "text": "Hic… I'll take that as a compliment.",
+          "recordInMemory": false,
+          "memoryId": "mem_tavern_drunk_18",
+          "memorySpeakerId": "drunkard"
+        }
+      ]
+    },
+    {
+      "id": "town_entry_hint",
+      "lines": [
+        {
+          "type": "hint",
+          "text": "I should try to figure out more..",
+          "recordInMemory": false,
+          "memoryId": "",
+          "memorySpeakerId": ""
+        }
+      ]
+    },
+    {
+      "id": "town_exit_fail_hint",
+      "lines": [
+        {
+          "type": "hint",
+          "text": "There might be monsters outside town.. I should find something to defend myself with.",
+          "recordInMemory": false,
+          "memoryId": "",
+          "memorySpeakerId": ""
         }
       ]
     },
@@ -251,26 +389,38 @@
         {
           "type": "character",
           "speaker": "Food Stall Owner",
-          "expression": "",
-          "text": "Welcome! I've never seen you around here!"
+          "expression": "( OvO)",
+          "text": "Welcome! I’ve never seen you around here!",
+          "recordInMemory": false,
+          "memoryId": "mem_town_food_01",
+          "memorySpeakerId": "food_stall_owner"
         },
         {
           "type": "character",
-          "speaker": "MC",
-          "expression": "",
-          "text": "Good afternoon, ma'am. I've just arrived here."
+          "speaker": "You",
+          "expression": "( ◡‿◡)",
+          "text": "Good afternoon, ma’am. I’ve just arrived here.",
+          "recordInMemory": false,
+          "memoryId": "mem_town_food_02",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "character",
           "speaker": "Food Stall Owner",
-          "expression": "",
-          "text": "Oh, another traveller, how nice! Would you like to see our menu?"
+          "expression": "(´▽｀ )",
+          "text": "Oh, another traveller, how nice! Would you like to see our menu?",
+          "recordInMemory": false,
+          "memoryId": "mem_town_food_03",
+          "memorySpeakerId": "food_stall_owner"
         },
         {
           "type": "character",
-          "speaker": "MC",
-          "expression": "",
+          "speaker": "You",
+          "expression": "( O‿O)",
           "text": "Ah, sure, thank you.",
+          "recordInMemory": false,
+          "memoryId": "mem_town_food_04",
+          "memorySpeakerId": "mc",
           "choices": [
             {
               "choiceText": "What is that on the rack?",
@@ -289,51 +439,73 @@
       "lines": [
         {
           "type": "character",
-          "speaker": "MC",
+          "speaker": "You",
           "expression": "",
-          "text": "May I know what the item on the rack is?"
+          "text": "May I know what the item on the rack is?",
+          "recordInMemory": false,
+          "memoryId": "mem_town_sus_01",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "hint",
-          "text": "You point at a bowl on the rack. The stall owner looked over at it."
+          "text": "You point at a bowl on the rack. The stall owner looked over at it.",
+          "recordInMemory": false,
+          "memoryId": "",
+          "memorySpeakerId": ""
         },
         {
           "type": "character",
           "speaker": "Food Stall Owner",
           "expression": "",
-          "text": "Ah, I was planning to get rid of it. I accidentally made the wrong order for a customer.."
+          "text": "Ah, I was planning to get rid of it. I accidentally made the wrong order for a customer…",
+          "recordInMemory": false,
+          "memoryId": "mem_town_sus_02",
+          "memorySpeakerId": "food_stall_owner"
         },
         {
           "type": "character",
-          "speaker": "MC",
+          "speaker": "You",
           "expression": "",
-          "text": "Can I have that?"
-        },
-        {
-          "type": "character",
-          "speaker": "Food Stall Owner",
-          "expression": "",
-          "text": "Oh my, that is not for sale. It might have started to go bad..."
-        },
-        {
-          "type": "character",
-          "speaker": "MC",
-          "expression": "",
-          "text": "It's alright, I want that."
+          "text": "Can I have that?",
+          "recordInMemory": false,
+          "memoryId": "mem_town_sus_03",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "character",
           "speaker": "Food Stall Owner",
           "expression": "",
-          "text": "If you are sure... Since I was going to get rid of that, you can have it for free."
+          "text": "Oh my, that is not for sale. It might have started to go bad…",
+          "recordInMemory": false,
+          "memoryId": "mem_town_sus_04",
+          "memorySpeakerId": "food_stall_owner"
         },
         {
           "type": "character",
-          "speaker": "MC",
+          "speaker": "You",
           "expression": "",
-          "text": "Thank you, ma'am.",
-          "giveItemId": "suspicious_food",
-          "giveItemAmount": 1
+          "text": "It’s alright, I want that.",
+          "recordInMemory": false,
+          "memoryId": "mem_town_sus_05",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Food Stall Owner",
+          "expression": "",
+          "text": "If you are sure… Since I was going to get rid of that, you can have it for free.",
+          "recordInMemory": false,
+          "memoryId": "mem_town_sus_06",
+          "memorySpeakerId": "food_stall_owner"
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "Thank you, ma’am.",
+          "recordInMemory": false,
+          "memoryId": "mem_town_sus_07",
+          "memorySpeakerId": "mc"
         }
       ]
     },
@@ -342,35 +514,50 @@
       "lines": [
         {
           "type": "character",
-          "speaker": "MC",
+          "speaker": "You",
           "expression": "",
-          "text": "Are there a lot of travellers around here? It seemed like you had another traveller as a customer earlier."
+          "text": "Are there a lot of travellers around here? It seemed like you had another traveller as a customer earlier.",
+          "recordInMemory": false,
+          "memoryId": "mem_town_news_01",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "character",
           "speaker": "Food Stall Owner",
           "expression": "",
-          "text": "Ah, yes! Ever since our kingdom got turned into a republic, the tourism around our area has slowly improved!"
+          "text": "Ah, yes! Ever since our kingdom got turned into a republic, the tourism around our area has slowly improved!",
+          "recordInMemory": false,
+          "memoryId": "mem_town_news_02",
+          "memorySpeakerId": "food_stall_owner"
         },
         {
           "type": "character",
-          "speaker": "MC",
+          "speaker": "You",
           "expression": "",
-          "text": "Got turned?"
+          "text": "Got turned?",
+          "recordInMemory": false,
+          "memoryId": "mem_town_news_03",
+          "memorySpeakerId": "mc"
         },
         {
           "type": "character",
           "speaker": "Food Stall Owner",
           "expression": "",
-          "text": "There was a revolution to throw down the old king. It was quite messy and I doubted them at first, but things have turned out quite well for us! I have a newspaper clipping from back then, you can have it if you want."
+          "text": "There was a revolution to throw down the old king. It was quite messy and I doubted them at first, but things have turned out quite well for us! I have a newspaper clipping from back then, you can have it if you want.",
+          "recordInMemory": true,
+          "memoryId": "mem_town_news_04",
+          "memorySpeakerId": "food_stall_owner"
         },
         {
           "type": "character",
-          "speaker": "MC",
+          "speaker": "You",
           "expression": "",
           "text": "I will accept that offer, thank you very much.",
           "giveItemId": "newspaper_clipping",
-          "giveItemAmount": 1
+          "giveItemAmount": 1,
+          "recordInMemory": false,
+          "memoryId": "mem_town_news_05",
+          "memorySpeakerId": "mc"
         }
       ]
     },
@@ -381,17 +568,589 @@
           "type": "character",
           "speaker": "Woodworker",
           "expression": "",
-          "text": "What do you want? If it's nothing important then don't bother me.",
-          "choices": []
+          "text": "What do you want? If it’s nothing important then don’t bother me.",
+          "recordInMemory": false,
+          "memoryId": "mem_town_wood_01",
+          "memorySpeakerId": "woodworker",
+          "choices": [
+            {
+              "choiceText": "Do you have any equipment you no longer use?",
+              "nextDialogueId": "woodworker_get_axe"
+            },
+            {
+              "choiceText": "Can you hand over anything good?",
+              "nextDialogueId": "woodworker_nitwcff"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "sus_food_anger",
+      "id": "woodworker_get_axe",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "Excuse me, do you have any equipment that you no longer use?",
+          "recordInMemory": false,
+          "memoryId": "mem_town_wood_axe_01",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Woodworker",
+          "expression": "",
+          "text": "I have an axe that I don’t use anymore. What, you want it?",
+          "recordInMemory": false,
+          "memoryId": "mem_town_wood_axe_02",
+          "memorySpeakerId": "woodworker"
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "Only if you allow it, of course.",
+          "recordInMemory": false,
+          "memoryId": "mem_town_wood_axe_03",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Woodworker",
+          "expression": "",
+          "text": "Go grab it then, it’s at that corner over there.",
+          "giveItemId": "old_axe",
+          "giveItemAmount": 1,
+          "recordInMemory": false,
+          "memoryId": "mem_town_wood_axe_04",
+          "memorySpeakerId": "woodworker"
+        }
+      ]
+    },
+    {
+      "id": "woodworker_nitwcff",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "Do you have anything good you can give me?",
+          "recordInMemory": false,
+          "memoryId": "mem_town_wood_rob_01",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Woodworker",
+          "expression": "",
+          "text": "... What do you want?",
+          "recordInMemory": false,
+          "memoryId": "mem_town_wood_rob_02",
+          "memorySpeakerId": "woodworker"
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "You know, like an axe, a spear, something? Like that axe you are holding right now.",
+          "recordInMemory": false,
+          "memoryId": "mem_town_wood_rob_03",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Woodworker",
+          "expression": "",
+          "text": "Are you trying to rob me? I won’t allow that.",
+          "recordInMemory": false,
+          "memoryId": "mem_town_wood_rob_04",
+          "memorySpeakerId": "woodworker"
+        },
+        {
+          "type": "hint",
+          "text": "The woodworker swings towards the player who has nothing to defend himself with.",
+          "eventKey": "death:woodworker_rob",
+          "recordInMemory": false,
+          "memoryId": "",
+          "memorySpeakerId": ""
+        }
+      ]
+    },
+    {
+      "id": "blacksmith_intro",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "Hello Mr… Ben?",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_bs_01",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Blacksmith",
+          "expression": "",
+          "text": "Oh, my, it’s Elliot! It’s been so long since we met, how have you been?",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_bs_02",
+          "memorySpeakerId": "blacksmith"
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "I’m doing fine, what about you?",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_bs_03",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Blacksmith",
+          "expression": "",
+          "text": "Well, fine as always. I’m mostly commissioned for furniture and tools now, unlike back in the revolution. Really shows how it’s been quite peaceful nowadays, eh?",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_bs_04",
+          "memorySpeakerId": "blacksmith"
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "That sounds wonderful. I do hope that you still make weapons?",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_bs_05",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Blacksmith",
+          "expression": "",
+          "text": "Ah, you want one? I still have some premade ones, of course, or are you looking for a customized piece?",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_bs_06",
+          "memorySpeakerId": "blacksmith"
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "Premade ones are okay. Can I see what you have?",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_bs_07",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Blacksmith",
+          "expression": "",
+          "text": "Well, have a look over here.",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_bs_08",
+          "memorySpeakerId": "blacksmith"
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "Just that iron sword then, please.",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_bs_09",
+          "memorySpeakerId": "mc",
+          "choices": [
+            {
+              "choiceText": "Here is the money for the sword.",
+              "nextDialogueId": "blacksmith_pay"
+            },
+            {
+              "choiceText": "Can I have it for free?",
+              "nextDialogueId": "blacksmith_free"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blacksmith_pay",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "Here is the money for the sword.",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_pay_01",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Blacksmith",
+          "expression": "",
+          "text": "Thank you!",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_pay_02",
+          "memorySpeakerId": "blacksmith"
+        },
+        {
+          "type": "character",
+          "speaker": "Blacksmith",
+          "expression": "",
+          "text": "…",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_pay_03",
+          "memorySpeakerId": "blacksmith"
+        },
+        {
+          "type": "character",
+          "speaker": "Blacksmith",
+          "expression": "",
+          "text": "That’s it?",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_pay_04",
+          "memorySpeakerId": "blacksmith"
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "... Yes?",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_pay_05",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Blacksmith",
+          "expression": "",
+          "text": "Elliot, young man, this is simply not enough to cover the cost. Even the materials cost more than what is in here.",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_pay_06",
+          "memorySpeakerId": "blacksmith"
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "I apologize, the funds were handed to me so…",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_pay_07",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Blacksmith",
+          "expression": "",
+          "text": "Handed to… Young man, who gave you this?",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_pay_08",
+          "memorySpeakerId": "blacksmith"
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "It’s… the drunkard…?",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_pay_09",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Blacksmith",
+          "expression": "",
+          "text": "Drunkard? Goodness, it must be Dion again!",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_pay_10",
+          "memorySpeakerId": "blacksmith"
+        },
+        {
+          "type": "character",
+          "speaker": "Blacksmith",
+          "expression": "",
+          "text": "That rascal, he always does this, even back when we were in the revolution! You really ought to start finding better friends…",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_pay_11",
+          "memorySpeakerId": "blacksmith"
+        },
+        {
+          "type": "character",
+          "speaker": "Blacksmith",
+          "expression": "",
+          "text": "Here, take the sword for now. After this, I’ll go find him and get the rest of the money myself.",
+          "giveItemId": "sword",
+          "giveItemAmount": 1,
+          "recordInMemory": false,
+          "memoryId": "mem_armory_pay_12",
+          "memorySpeakerId": "blacksmith"
+        }
+      ]
+    },
+    {
+      "id": "blacksmith_free",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "Since we are old friends… Can I get it for free?",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_free_01",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Blacksmith",
+          "expression": "",
+          "text": "You must be joking, right? I still need to cover the costs, you know.",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_free_02",
+          "memorySpeakerId": "blacksmith"
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "Well, we’ve known each other for so long, and so I thought…",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_free_03",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "hint",
+          "text": "Slapped by the blacksmith (-1/2 heart).",
+          "eventKey": "hurt:blacksmith_slap",
+          "recordInMemory": false,
+          "memoryId": "",
+          "memorySpeakerId": ""
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "Sorry, that was a bad joke…",
+          "recordInMemory": false,
+          "memoryId": "mem_armory_free_04",
+          "memorySpeakerId": "mc",
+          "choices": [
+            {
+              "choiceText": "Here is the money for the sword.",
+              "nextDialogueId": "blacksmith_pay"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blacksmith_steal_sword",
       "lines": [
         {
           "type": "hint",
-          "text": "The food smells awful! The enemy grows furious!"
+          "text": "The blacksmith swings his hammer towards the player, getting a good hit on his head and immediately cracking his skull.",
+          "eventKey": "death:blacksmith_hammer",
+          "recordInMemory": false,
+          "memoryId": "",
+          "memorySpeakerId": ""
+        }
+      ]
+    },
+    {
+      "id": "bandits_intro",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "Bandit 1",
+          "expression": "",
+          "text": "You, there! Give us your belongings!",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_01",
+          "memorySpeakerId": "bandit_1"
+        },
+        {
+          "type": "character",
+          "speaker": "Bandit 2",
+          "expression": "",
+          "text": "Hand it over!",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_02",
+          "memorySpeakerId": "bandit_2"
+        },
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "…",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_03",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Bandit 1",
+          "expression": "",
+          "text": "What are you stalling for?",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_04",
+          "memorySpeakerId": "bandit_1",
+          "choices": [
+            {
+              "choiceText": "Hand over ‘bag of coins’",
+              "nextDialogueId": "bandits_bye_money"
+            },
+            {
+              "choiceText": "Hand over ‘suspicious food’",
+              "nextDialogueId": "bandits_bioweapon"
+            },
+            {
+              "choiceText": "Why should I?",
+              "nextDialogueId": "bandits_hell_no"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bandits_bye_money",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "Here you go. Please don’t bother me anymore.",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_pay_01",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Bandit 1",
+          "expression": "",
+          "text": "Heh… I see you know what’s best for you. We shall let you go for now.",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_pay_02",
+          "memorySpeakerId": "bandit_1"
+        },
+        {
+          "type": "character",
+          "speaker": "Bandit 2",
+          "expression": "",
+          "text": "What the… there’s so little in here!",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_pay_03",
+          "memorySpeakerId": "bandit_2"
+        },
+        {
+          "type": "character",
+          "speaker": "Bandit 3",
+          "expression": "",
+          "text": "This guy is probably poor…",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_pay_04",
+          "memorySpeakerId": "bandit_3"
+        },
+        {
+          "type": "character",
+          "speaker": "Bandit 1",
+          "expression": "",
+          "text": "Coin is coin! Now move along!",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_pay_05",
+          "memorySpeakerId": "bandit_1"
+        }
+      ]
+    },
+    {
+      "id": "bandits_bioweapon",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "Here you go.",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_bio_01",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Bandit 1",
+          "expression": "",
+          "text": "What the… are you mocking us?!",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_bio_02",
+          "memorySpeakerId": "bandit_1"
+        },
+        {
+          "type": "character",
+          "speaker": "Bandit 3",
+          "expression": "",
+          "text": "How stinky...",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_bio_03",
+          "memorySpeakerId": "bandit_3"
+        },
+        {
+          "type": "character",
+          "speaker": "Bandit 2",
+          "expression": "",
+          "text": "How dare you!",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_bio_04",
+          "memorySpeakerId": "bandit_2"
+        },
+        {
+          "type": "character",
+          "speaker": "Bandit 1",
+          "expression": "",
+          "text": "We will make you pay!",
+          "eventKey": "battle:bandits_first",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_bio_05",
+          "memorySpeakerId": "bandit_1"
+        }
+      ]
+    },
+    {
+      "id": "bandits_hell_no",
+      "lines": [
+        {
+          "type": "character",
+          "speaker": "You",
+          "expression": "",
+          "text": "Why should I do so? I haven’t owed any of you anything.",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_no_01",
+          "memorySpeakerId": "mc"
+        },
+        {
+          "type": "character",
+          "speaker": "Bandit 1",
+          "expression": "",
+          "text": "Wha… You-",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_no_02",
+          "memorySpeakerId": "bandit_1"
+        },
+        {
+          "type": "character",
+          "speaker": "Bandit 1",
+          "expression": "",
+          "text": "You enter my turf, you pay! I will make you!",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_no_03",
+          "memorySpeakerId": "bandit_1"
+        },
+        {
+          "type": "character",
+          "speaker": "Bandit 2",
+          "expression": "",
+          "text": "You heard our boss, we will make you pay!",
+          "eventKey": "battle:mc_first",
+          "recordInMemory": false,
+          "memoryId": "mem_road_bd_no_04",
+          "memorySpeakerId": "bandit_2"
         }
       ]
     }

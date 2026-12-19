@@ -28,6 +28,12 @@ public class DialogueLineData
     public string giveItemId = "";
     [Min(1)]
     public int giveItemAmount = 1;
+
+    [Header("Memory Book")]
+    public bool recordInMemory = false;
+    public string memoryId = "";
+    public string memorySpeakerId = "";
+
     public List<DialogueChoiceData> choices = new List<DialogueChoiceData>();
 }
 
@@ -331,6 +337,19 @@ public class DialogueManager : MonoBehaviour
         if (!string.IsNullOrEmpty(line.eventKey) && line.eventKey.StartsWith("anim:", StringComparison.OrdinalIgnoreCase))
         {
             OnDialogueEvent?.Invoke(line.eventKey);
+        }
+
+        if (line.recordInMemory && MemoryBookManager.Instance != null)
+        {
+            string idToRecord = !string.IsNullOrEmpty(line.memoryId)
+                ? line.memoryId
+                : $"{activeConversation?.id}_{currentLineIndex}";
+            MemoryBookManager.Instance.RecordDialogueLine(
+                idToRecord,
+                line.memorySpeakerId,
+                line.speaker,
+                line.text
+            );
         }
     }
 
