@@ -142,6 +142,66 @@ public class Player : MonoBehaviour
     private string lastAppliedWeaponId = null;
     private float initialLegsScaleX = 1f;
 
+    [Header("Damage Flash")]
+    public Color hurtFlashColor = new Color(1f, 0.25f, 0.25f, 1f);
+    public float hurtFlashDuration = 0.18f;
+
+    private Coroutine hurtFlashRoutine;
+    private Color bodyBaseColor = Color.white;
+    private Color legsBaseColor = Color.white;
+    private bool baseColorsCached = false;
+
+    private void CacheRendererColors()
+    {
+        if (baseColorsCached) { return; }
+        SpriteRenderer bodySr = GetComponent<SpriteRenderer>();
+        if (bodySr != null) { bodyBaseColor = bodySr.color; }
+
+        if (legsSpriteRenderer == null)
+        {
+            Transform legsTransform = transform.Find("Legs");
+            if (legsTransform != null) { legsSpriteRenderer = legsTransform.GetComponent<SpriteRenderer>(); }
+        }
+        if (legsSpriteRenderer != null) { legsBaseColor = legsSpriteRenderer.color; }
+
+        baseColorsCached = true;
+    }
+
+    private void SetPlayerAndLegsColor(Color bodyColor, Color legsColor)
+    {
+        SpriteRenderer bodySr = GetComponent<SpriteRenderer>();
+        if (bodySr != null) { bodySr.color = bodyColor; }
+        if (legsSpriteRenderer != null) { legsSpriteRenderer.color = legsColor; }
+    }
+
+    public void FlashHurtRed()
+    {
+        CacheRendererColors();
+        if (hurtFlashRoutine != null) { StopCoroutine(hurtFlashRoutine); }
+        hurtFlashRoutine = StartCoroutine(HurtFlashRoutine());
+    }
+
+    private IEnumerator HurtFlashRoutine()
+    {
+        SetPlayerAndLegsColor(hurtFlashColor, hurtFlashColor);
+        float half = Mathf.Max(0.02f, hurtFlashDuration * 0.5f);
+        float t = 0f;
+
+        while (t < half)
+        {
+            t += Time.deltaTime;
+            float p = Mathf.Clamp01(t / half);
+            SetPlayerAndLegsColor(
+                Color.Lerp(hurtFlashColor, bodyBaseColor, p),
+                Color.Lerp(hurtFlashColor, legsBaseColor, p)
+            );
+            yield return null;
+        }
+
+        SetPlayerAndLegsColor(bodyBaseColor, legsBaseColor);
+        hurtFlashRoutine = null;
+    }
+
     private void Awake()
     {
         isDead = false;
@@ -627,6 +687,7 @@ public class Player : MonoBehaviour
         }
         else
         {
+            CacheRendererColors();
             yield return StartCoroutine(DieAnim());
         }
 

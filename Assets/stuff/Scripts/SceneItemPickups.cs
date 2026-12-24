@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -14,21 +15,36 @@ public class SceneItemPickups : MonoBehaviour
         public int amount = 1;
 
         [Header("Scene Objects")]
-        [Tooltip("Visual target GameObject for the player to click and walk to.")]
+        [Tooltip("Visual target GameObject (kept active; only its hint animation is toggled).")]
         public GameObject targetObject;
-        [Tooltip("Animation surrounding the GameObject; hidden when taken or while world interaction is locked.")]
+        [Tooltip("Optional Transform the player walks to before interacting. Falls back to targetObject, then clickArea.")]
+        public Transform walkDestination;
+        [Tooltip("Hint/indicator animation surrounding the GameObject; hidden when taken or while interaction is locked.")]
         public Animator surroundingAnimator;
         [Tooltip("Detection range for clicking this pickup.")]
         public RectTransform clickArea;
 
+        [Header("Player Pickup Animation (Optional)")]
+        [Tooltip("SpriteRenderer on the player used to play the pre-pickup frame animation.")]
+        public SpriteRenderer pickupSpriteRenderer;
+        [Tooltip("Default player sprite restored before and after the pickup animation.")]
+        public Sprite playerDefaultSprite;
+        [Tooltip("Frames played after arriving and before granting the item. Leave empty to skip.")]
+        public Sprite[] pickupAnimationFrames;
+        [Min(0.01f)]
+        [Tooltip("Playback speed in frames per second.")]
+        public float pickupAnimationFps = 12f;
+
         [Header("State Sprites")]
         [Tooltip("Sprite shown before the item is taken.")]
         public Sprite beforeTakenSprite;
-        [Tooltip("Sprite shown after the item is taken.")]
+        [Tooltip("Sprite shown after the item is taken. Leave empty to set sprite to null.")]
         public Sprite afterTakenSprite;
 
         [HideInInspector]
         public bool isTaken = false;
+        [HideInInspector]
+        public bool isPlayingPickupAnimation = false;
     }
 
     [Header("Player & Scene Flow")]
@@ -50,9 +66,12 @@ public class SceneItemPickups : MonoBehaviour
     public bool logClickDebug = true;
 
     private ScenePickupEntry awaitingFullInventoryEntry;
+    private readonly HashSet<ScenePickupEntry> activeAnimationEntries = new HashSet<ScenePickupEntry>();
     private readonly Vector3[] gizmoCorners = new Vector3[4];
     private bool lastCanInteractState = false;
     private bool hasCachedInteractState = false;
+
+    private bool IsAnyPickupAnimating => activeAnimationEntries.Count > 0;
 
     private void OnEnable()
     {
@@ -85,7 +104,7 @@ public class SceneItemPickups : MonoBehaviour
         if (interactables == null || interactables.Count == 0) { return; }
         if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueActive) { return; }
 
-        bool canInteract = player == null || player.CanInteractWithWorld;
+        bool canInteract = CanInteractWithPickups();
         if (!hasCachedInteractState || canInteract != lastCanInteractState)
         {
             hasCachedInteractState = true;
@@ -95,6 +114,16 @@ public class SceneItemPickups : MonoBehaviour
 
         if (Input.GetMouseButtonDown(0))
         {
+            if (MemoryBookUI.IsBlockingWorldClick()) { return; }
+            if (IsAnyPickupAnimating)
+            {
+                if (logClickDebug)
+                {
+                    Debug.Log("[SceneItemPickups] Click ignored; pickup animation is currently playing.");
+                }
+                return;
+            }
+
             bool isQueuedPickupWalk = player != null &&
                 !player.isDead &&
                 !player.battleActive &&
@@ -132,11 +161,11 @@ public class SceneItemPickups : MonoBehaviour
                 {
                     hitAny = true;
 
-                    if (entry.isTaken)
+                    if (entry.isTaken || entry.isPlayingPickupAnimation)
                     {
                         if (logClickDebug)
                         {
-                            Debug.Log($"[SceneItemPickups] Hit #{i} ('{entry.itemId}'), already taken.");
+                            Debug.Log($"[SceneItemPickups] Hit #{i} ('{entry.itemId}'), already taken or animating.");
                         }
                         break;
                     }
@@ -150,26 +179,24 @@ public class SceneItemPickups : MonoBehaviour
                         break;
                     }
 
-                    Vector3 walkDest = entry.targetObject != null
-                        ? entry.targetObject.transform.position
-                        : entry.clickArea.position;
+                    Vector3 walkDest = GetWalkDestination(entry);
 
                     if (logClickDebug)
                     {
-                        Debug.Log($"[SceneItemPickups] Hit #{i} ('{entry.itemId}' x{entry.amount}). Walking to {walkDest} before collecting.");
+                        Debug.Log($"[SceneItemPickups] Hit #{i} ('{entry.itemId}' x{entry.amount}). Walking to {walkDest} before interacting.");
                     }
 
                     if (sceneFlow != null && player != null)
                     {
-                        sceneFlow.EnqueuePickupWalk(entry, walkDest, arrivedEntry => TryCollect(arrivedEntry));
+                        sceneFlow.EnqueuePickupWalk(entry, walkDest, arrivedEntry => StartCoroutine(CollectAfterAnimationRoutine(arrivedEntry)));
                     }
                     else
                     {
                         if (logClickDebug)
                         {
-                            Debug.LogWarning("[SceneItemPickups] sceneFlow or player missing; collecting immediately.");
+                            Debug.LogWarning("[SceneItemPickups] sceneFlow or player missing; running pickup routine immediately.");
                         }
-                        TryCollect(entry);
+                        StartCoroutine(CollectAfterAnimationRoutine(entry));
                     }
                     break;
                 }
@@ -178,6 +205,92 @@ public class SceneItemPickups : MonoBehaviour
             if (!hitAny && logClickDebug)
             {
                 Debug.Log($"[SceneItemPickups] Click at {Input.mousePosition} hit no pickup clickArea.");
+            }
+        }
+    }
+
+    private bool CanInteractWithPickups()
+    {
+        if (IsAnyPickupAnimating) { return false; }
+        if (player != null && (player.isDead || player.battleActive)) { return false; }
+        return player == null || player.CanInteractWithWorld;
+    }
+
+    private Vector3 GetWalkDestination(ScenePickupEntry entry)
+    {
+        if (entry.walkDestination != null) { return entry.walkDestination.position; }
+        if (entry.targetObject != null) { return entry.targetObject.transform.position; }
+        return entry.clickArea.position;
+    }
+
+    private SpriteRenderer ResolveTargetSpriteRenderer(ScenePickupEntry entry)
+    {
+        if (entry == null || entry.targetObject == null) { return null; }
+        return entry.targetObject.GetComponentInChildren<SpriteRenderer>();
+    }
+
+    private void RestorePlayerDefaultSprite(ScenePickupEntry entry)
+    {
+        if (entry == null || entry.pickupSpriteRenderer == null) { return; }
+        entry.pickupSpriteRenderer.sprite = entry.playerDefaultSprite;
+    }
+
+    private IEnumerator CollectAfterAnimationRoutine(ScenePickupEntry entry)
+    {
+        if (entry == null || entry.isTaken || entry.isPlayingPickupAnimation) { yield break; }
+
+        if (player != null && (player.isDead || player.battleActive))
+        {
+            RestorePlayerDefaultSprite(entry);
+            yield break;
+        }
+
+        entry.isPlayingPickupAnimation = true;
+        activeAnimationEntries.Add(entry);
+        RestorePlayerDefaultSprite(entry);
+        ApplyAllVisualStates();
+
+        try
+        {
+            yield return StartCoroutine(PlayOptionalPickupAnimation(entry));
+
+            if (entry.isTaken) { yield break; }
+            if (player != null && (player.isDead || player.battleActive)) { yield break; }
+
+            TryCollect(entry);
+        }
+        finally
+        {
+            RestorePlayerDefaultSprite(entry);
+            entry.isPlayingPickupAnimation = false;
+            activeAnimationEntries.Remove(entry);
+            ApplyAllVisualStates();
+        }
+    }
+
+    private IEnumerator PlayOptionalPickupAnimation(ScenePickupEntry entry)
+    {
+        if (entry.pickupSpriteRenderer == null) { yield break; }
+        if (entry.pickupAnimationFrames == null || entry.pickupAnimationFrames.Length == 0) { yield break; }
+
+        float frameDuration = 1f / Mathf.Max(0.01f, entry.pickupAnimationFps);
+
+        for (int i = 0; i < entry.pickupAnimationFrames.Length; i++)
+        {
+            if (player != null && (player.isDead || player.battleActive)) { yield break; }
+
+            Sprite frame = entry.pickupAnimationFrames[i];
+            if (frame != null)
+            {
+                entry.pickupSpriteRenderer.sprite = frame;
+            }
+
+            float elapsed = 0f;
+            while (elapsed < frameDuration)
+            {
+                if (player != null && (player.isDead || player.battleActive)) { yield break; }
+                elapsed += Time.deltaTime;
+                yield return null;
             }
         }
     }
@@ -232,6 +345,9 @@ public class SceneItemPickups : MonoBehaviour
     {
         if (entry == null) { return; }
         entry.isTaken = false;
+        entry.isPlayingPickupAnimation = false;
+        activeAnimationEntries.Remove(entry);
+        RestorePlayerDefaultSprite(entry);
         ApplyEntryVisualState(entry);
     }
 
@@ -249,21 +365,26 @@ public class SceneItemPickups : MonoBehaviour
 
     private void ApplyEntryVisualState(ScenePickupEntry entry)
     {
-        Sprite chosenSprite = entry.isTaken ? entry.afterTakenSprite : entry.beforeTakenSprite;
-
-        if (entry.targetObject != null && chosenSprite != null)
+        SpriteRenderer sr = ResolveTargetSpriteRenderer(entry);
+        if (sr != null)
         {
-            SpriteRenderer sr = entry.targetObject.GetComponentInChildren<SpriteRenderer>();
-            if (sr != null) { sr.sprite = chosenSprite; }
+            if (entry.isTaken)
+            {
+                sr.sprite = entry.afterTakenSprite;
+            }
+            else if (!entry.isPlayingPickupAnimation && entry.beforeTakenSprite != null)
+            {
+                sr.sprite = entry.beforeTakenSprite;
+            }
         }
 
-        bool canInteractNow = player == null || player.CanInteractWithWorld;
-        bool showVisualEffect = !entry.isTaken && canInteractNow;
+        bool canInteractNow = CanInteractWithPickups();
+        bool showHintEffect = !entry.isTaken && !entry.isPlayingPickupAnimation && canInteractNow;
 
         if (entry.surroundingAnimator != null)
         {
-            entry.surroundingAnimator.enabled = showVisualEffect;
-            entry.surroundingAnimator.gameObject.SetActive(showVisualEffect);
+            entry.surroundingAnimator.enabled = showHintEffect;
+            entry.surroundingAnimator.gameObject.SetActive(showHintEffect);
 
             SpriteRenderer parentSprite = null;
             if (entry.surroundingAnimator.transform.parent != null)
@@ -277,7 +398,7 @@ public class SceneItemPickups : MonoBehaviour
 
             if (parentSprite != null)
             {
-                parentSprite.enabled = showVisualEffect;
+                parentSprite.enabled = showHintEffect;
                 parentSprite.color = Color.white;
             }
         }
@@ -303,6 +424,12 @@ public class SceneItemPickups : MonoBehaviour
             Gizmos.DrawLine(gizmoCorners[1], gizmoCorners[2]);
             Gizmos.DrawLine(gizmoCorners[2], gizmoCorners[3]);
             Gizmos.DrawLine(gizmoCorners[3], gizmoCorners[0]);
+
+            if (entry.walkDestination != null)
+            {
+                Gizmos.color = new Color(0.2f, 0.75f, 1f, 0.95f);
+                Gizmos.DrawWireSphere(entry.walkDestination.position, 0.2f);
+            }
         }
     }
 }

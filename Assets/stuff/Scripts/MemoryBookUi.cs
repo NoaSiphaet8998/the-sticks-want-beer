@@ -14,6 +14,9 @@ public class MemoryBookUI : MonoBehaviour
         MonsterCategory
     }
 
+    public static MemoryBookUI Instance { get; private set; }
+    public float closeGracePeriod = 0.15f;
+
     [Header("Root & Open Button")]
     public GameObject memoryBookRoot;
     public Button openBookButton;
@@ -61,6 +64,8 @@ public class MemoryBookUI : MonoBehaviour
     private int currentSpreadStartPage = 0; // Always even (0, 2, 4...) so left is even-index (1st, 3rd, 5th page) and right is odd-index (2nd, 4th...)
     private bool isOpen = false;
     private bool isAnimating = false;
+    public bool IsOpen => isOpen;
+    public float LastClosedTime { get; private set; } = -999f;
 
     private readonly List<GameObject> spawnedDialogueEntries = new List<GameObject>(); 
     private struct BookmarkCache
@@ -108,6 +113,13 @@ public class MemoryBookUI : MonoBehaviour
 
         CacheBookmarkDefaults(dialogueBookmarkButton, ref dialogueBookmarkCache);
         CacheBookmarkDefaults(monsterBookmarkButton, ref monsterBookmarkCache);
+
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
 
         SetBookOpenImmediate(false);
     }
@@ -249,6 +261,7 @@ public class MemoryBookUI : MonoBehaviour
         currentMode = SpreadMode.TitlePage;
         currentSpreadStartPage = 0;
         SyncBookmarksToMode(currentMode);
+        LastClosedTime = Time.unscaledTime;
         SetBookOpenImmediate(false);
     }
 
@@ -539,5 +552,14 @@ public class MemoryBookUI : MonoBehaviour
                 monsterPageObjects[i].SetActive(false);
             }
         }
+    }
+
+    public static bool IsBlockingWorldClick(float? customGracePeriod = null)
+    {
+        MemoryBookUI book = Instance != null ? Instance : FindAnyObjectByType<MemoryBookUI>();
+        if (book == null) { return false; }
+
+        float grace = customGracePeriod ?? book.closeGracePeriod;
+        return book.IsOpen || (Time.unscaledTime - book.LastClosedTime < grace);
     }
 }

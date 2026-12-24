@@ -468,6 +468,71 @@ public class FightState : MonoBehaviour
         }
     }
 
+    public void CompleteBattleVictory()
+    {
+        if (sceneEnding) { return; }
+        HandleVictory();
+    }
+
+    public void TriggerImmediateSceneExit()
+    {
+        if (sceneEnding) { return; }
+        BeginVictoryExitSequence();
+    }
+
+    public void StartBattleImmediate(bool playerStartsFirst)
+    {
+        ResolveSceneReferences();
+        if (sceneEnding || (player != null && player.isDead)) { return; }
+
+        victoryAdvanceReady = false;
+        weaponSwapLocked = false;
+        turnInProgress = false;
+
+        if (player != null)
+        {
+            player.battleActive = true;
+            player.SetState(PlayerFlowState.Waiting);
+        }
+
+        if (!HasLivingEnemies)
+        {
+            HandleVictory();
+            return;
+        }
+
+        if (cntrls == null && logFightDebug)
+        {
+            Debug.LogWarning("[FightState] StartBattleImmediate: cntrls is NULL.");
+        }
+
+        if (playerStartsFirst)
+        {
+            SetControlsChildrenActive(true);
+        }
+        else
+        {
+            SetControlsChildrenActive(false);
+            StartAngeredEnemyTurn();
+        }
+    }
+
+    public void SetControlsChildrenActive(bool active)
+    {
+        if (cntrls == null) { return; }
+        if (!cntrls.activeSelf) { cntrls.SetActive(true); }
+
+        Transform root = cntrls.transform;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform child = root.GetChild(i);
+            if (child != null)
+            {
+                child.gameObject.SetActive(active);
+            }
+        }
+    }
+
     private void OnDrawGizmos()
     {
         if (!showClickZoneGizmo) { return; }

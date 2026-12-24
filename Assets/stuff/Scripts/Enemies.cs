@@ -498,6 +498,7 @@ public class Enemies : MonoBehaviour
             else
             {
                 player.SetHP(player.hp - i.dmg);
+                player.FlashHurtRed();
                 if (activeFight != null)
                 {
                     activeFight.LockWeaponSwap($"EnemyHit({enemyName} dmg={i.dmg})");

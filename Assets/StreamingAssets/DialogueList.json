@@ -993,21 +993,7 @@
           "text": "What are you stalling for?",
           "recordInMemory": false,
           "memoryId": "mem_road_bd_04",
-          "memorySpeakerId": "bandit_1",
-          "choices": [
-            {
-              "choiceText": "Hand over ‘bag of coins’",
-              "nextDialogueId": "bandits_bye_money"
-            },
-            {
-              "choiceText": "Hand over ‘suspicious food’",
-              "nextDialogueId": "bandits_bioweapon"
-            },
-            {
-              "choiceText": "Why should I?",
-              "nextDialogueId": "bandits_hell_no"
-            }
-          ]
+          "memorySpeakerId": "bandit_1"
         }
       ]
     },
@@ -1036,7 +1022,7 @@
           "type": "character",
           "speaker": "Bandit 2",
           "expression": "",
-          "text": "What the… there’s so little in here!",
+          "text": "What the… this is horrible!",
           "recordInMemory": false,
           "memoryId": "mem_road_bd_pay_03",
           "memorySpeakerId": "bandit_2"

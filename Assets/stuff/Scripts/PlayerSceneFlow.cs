@@ -158,6 +158,7 @@ public class PlayerSceneFlow : MonoBehaviour
         if (player == null || player.isDead || player.battleActive || player.IsInDialogue) { return; }
 
         if (fightState != null && fightState.IsHandlingVictoryExit) { return; }
+        if (MemoryBookUI.IsBlockingWorldClick()) { return; }
 
         if (Input.GetMouseButtonDown(0))
         {

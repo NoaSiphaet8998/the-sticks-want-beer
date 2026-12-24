@@ -578,6 +578,11 @@ public class InventoryUI : MonoBehaviour
         {
             BindSceneReferences();
         }
+        if (itemSystem != null && itemSystem.activeBanditEncounter != null &&
+    itemSystem.activeBanditEncounter.IsWaitingForHandover)
+        {
+            return DetailsButtonMode.UseClose;
+        }
 
         bool inBattle = (player != null && player.battleActive) ||
                         (itemSystem != null && itemSystem.fightState != null &&

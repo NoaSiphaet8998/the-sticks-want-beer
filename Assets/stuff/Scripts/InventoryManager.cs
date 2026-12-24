@@ -14,6 +14,7 @@ public class ItemDefinition
     public int HP = 1;
     public int ATK = 0;
     public int AOE = 0;
+    public bool valuable = true;
     public string dialogueKey = "";
     public string iconImagePath = "";
     public string gameImagePath = "";

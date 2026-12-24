@@ -9,6 +9,7 @@
       "HP": 1,
       "ATK": 0,
       "AOE": 0,
+      "valuable": false,
       "dialogueKey": "",
       "iconImagePath": "stuff/items/icons/fruit.png",
       "gameImagePath": "stuff/items/sprites/fruit.png"
@@ -22,6 +23,7 @@
       "HP": 0,
       "ATK": 2,
       "AOE": 1,
+      "valuable": false,
       "dialogueKey": "",
       "iconImagePath": "stuff/items/icons/axe.png",
       "gameImagePath": "stuff/items/sprites/axe.png"
@@ -33,8 +35,9 @@
       "stackable": false,
       "category": "EquipWeapon",
       "HP": 0,
-      "ATK": 4,
-      "AOE": 2,
+      "ATK": 8,
+      "AOE": 4,
+      "valuable": true,
       "dialogueKey": "",
       "iconImagePath": "stuff/items/icons/sword.png",
       "gameImagePath": "stuff/items/sprites/sword.png"
@@ -48,6 +51,7 @@
       "HP": 0,
       "ATK": 0,
       "AOE": 0,
+      "valuable": false,
       "dialogueKey": "sus_food_anger",
       "iconImagePath": "stuff/items/icons/sus food.png",
       "gameImagePath": "stuff/items/sprites/sus food.png"
@@ -61,6 +65,7 @@
       "HP": 0,
       "ATK": 0,
       "AOE": 0,
+      "valuable": true,
       "dialogueKey": "",
       "iconImagePath": "stuff/items/icons/money.png",
       "gameImagePath": "stuff/items/sprites/money.png"
@@ -74,9 +79,24 @@
       "HP": 0,
       "ATK": 0,
       "AOE": 0,
+      "valuable": false,
       "dialogueKey": "",
       "iconImagePath": "stuff/items/icons/newspaper.png",
       "gameImagePath": "stuff/items/sprites/newspaper.png"
+    },
+    {
+      "id": "crown",
+      "name": "Old Crown",
+      "description": "It's a crusty old crown..",
+      "stackable": false,
+      "category": "Dialogue",
+      "HP": 0,
+      "ATK": 0,
+      "AOE": 0,
+      "valuable": true,
+      "dialogueKey": "",
+      "iconImagePath": "stuff/items/icons/crown.png",
+      "gameImagePath": "stuff/items/sprites/crown.png"
     }
   ]
 }

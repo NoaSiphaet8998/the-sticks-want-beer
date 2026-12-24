@@ -98,6 +98,10 @@ public class DialogueManager : MonoBehaviour
     private float nextAllowedClickTime = 0f;
     private ItemSystem subscribedItemSystem;
 
+    public MemoryBookUI memoryBookUI;
+    [Tooltip("Prevents the click that closes the Memory Book from advancing dialogue.")]
+    public float bookCloseGracePeriod = 0.15f;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -148,6 +152,7 @@ public class DialogueManager : MonoBehaviour
                 subscribedItemSystem.OnDialogueTriggered += StartDialogue;
             }
         }
+        if (memoryBookUI == null) { memoryBookUI = FindAnyObjectByType<MemoryBookUI>(); }
         if (inventoryUI == null) { inventoryUI = FindAnyObjectByType<InventoryUI>(); }
     }
 
@@ -227,6 +232,12 @@ public class DialogueManager : MonoBehaviour
     {
         if (!IsDialogueActive || IsWaitingForChoice) { return; }
         if (Time.unscaledTime < nextAllowedClickTime) { return; }
+        if (memoryBookUI == null) { memoryBookUI = FindAnyObjectByType<MemoryBookUI>(); }
+        if (memoryBookUI != null &&
+            (memoryBookUI.IsOpen || Time.unscaledTime - memoryBookUI.LastClosedTime < bookCloseGracePeriod))
+        {
+            return;
+        }
 
         // Do not advance dialogue while inventory details / throw-out popup is open
         if (inventoryUI != null && inventoryUI.IsBlockingOverlayOpen) { return; }

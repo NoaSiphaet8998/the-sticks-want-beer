@@ -104,6 +104,7 @@ public class SceneDialogueInteractables : MonoBehaviour
         if (interactables == null || interactables.Count == 0) { return; }
         if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueActive) { return; }
         if (player == null || !player.CanInteractWithWorld) { return; }
+        if (MemoryBookUI.IsBlockingWorldClick()) { return; }
 
         if (Input.GetMouseButtonDown(0))
         {

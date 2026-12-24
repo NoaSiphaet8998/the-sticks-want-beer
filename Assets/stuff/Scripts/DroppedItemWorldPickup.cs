@@ -73,6 +73,7 @@ public class DroppedItemWorldPickup : MonoBehaviour
     {
         if (isCollected) { return; }
         if (!Input.GetMouseButtonDown(0)) { return; }
+        if (MemoryBookUI.IsBlockingWorldClick()) { return; }
         if (player != null && (player.isDead || player.battleActive)) { return; }
         if (sceneFlow != null && sceneFlow.IsExitQueued) { return; }
         if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueActive) { return; }
