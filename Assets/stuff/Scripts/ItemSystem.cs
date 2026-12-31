@@ -131,7 +131,27 @@ public class ItemSystem : MonoBehaviour
             }
             yield return new WaitUntil(() => !enemies.isAnyPlayingDeath);
         }
-
+        if (enemies != null && enemies.AllDead)
+        {
+            if (DialogueManager.Instance != null)
+            {
+                DialogueManager.Instance.ForceCloseDialogue();
+            }
+            if (fightState != null)
+            {
+                fightState.SetControlsChildrenActive(false);
+                if (fightState.atkChoicePanel != null) { fightState.atkChoicePanel.SetActive(false); }
+                fightState.CompleteBattleVictory();
+            }
+            SceneItemPickups pickups = FindAnyObjectByType<SceneItemPickups>();
+            if (pickups != null)
+            {
+                pickups.enabled = true;
+                pickups.ApplyAllVisualStates();
+            }
+            isRunningSpecialAction = false;
+            yield break;
+        }
         if (enemies != null && enemies.AllDead)
         {
             if (fightState != null) { fightState.CompleteBattleVictory(); }

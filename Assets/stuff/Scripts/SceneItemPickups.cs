@@ -70,6 +70,7 @@ public class SceneItemPickups : MonoBehaviour
     private readonly Vector3[] gizmoCorners = new Vector3[4];
     private bool lastCanInteractState = false;
     private bool hasCachedInteractState = false;
+    private BanditEncounterController banditEncounter;
 
     private bool IsAnyPickupAnimating => activeAnimationEntries.Count > 0;
 
@@ -77,6 +78,7 @@ public class SceneItemPickups : MonoBehaviour
     {
         if (player == null) { player = FindAnyObjectByType<Player>(); }
         if (sceneFlow == null) { sceneFlow = FindAnyObjectByType<PlayerSceneFlow>(); }
+        if (banditEncounter == null) { banditEncounter = FindAnyObjectByType<BanditEncounterController>(); }
         if (InventoryManager.Instance != null)
         {
             InventoryManager.Instance.OnInventoryChanged += HandleInventoryChangedForPendingPickup;
@@ -96,13 +98,13 @@ public class SceneItemPickups : MonoBehaviour
     {
         if (player == null) { player = FindAnyObjectByType<Player>(); }
         if (sceneFlow == null) { sceneFlow = FindAnyObjectByType<PlayerSceneFlow>(); }
+        if (banditEncounter == null) { banditEncounter = FindAnyObjectByType<BanditEncounterController>(); }
         ApplyAllVisualStates();
     }
 
     private void Update()
     {
         if (interactables == null || interactables.Count == 0) { return; }
-        if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueActive) { return; }
 
         bool canInteract = CanInteractWithPickups();
         if (!hasCachedInteractState || canInteract != lastCanInteractState)
@@ -112,17 +114,13 @@ public class SceneItemPickups : MonoBehaviour
             ApplyAllVisualStates();
         }
 
+        if (banditEncounter != null && banditEncounter.IsWaitingForHandover) { return; }
+        if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueActive) { return; }
+
         if (Input.GetMouseButtonDown(0))
         {
             if (MemoryBookUI.IsBlockingWorldClick()) { return; }
-            if (IsAnyPickupAnimating)
-            {
-                if (logClickDebug)
-                {
-                    Debug.Log("[SceneItemPickups] Click ignored; pickup animation is currently playing.");
-                }
-                return;
-            }
+            if (IsAnyPickupAnimating) { return; }
 
             bool isQueuedPickupWalk = player != null &&
                 !player.isDead &&
@@ -133,25 +131,13 @@ public class SceneItemPickups : MonoBehaviour
                 (player.CurrentState == PlayerFlowState.Walking &&
                 sceneFlow.IsWalkingForQueue));
 
-            if (!canInteract && !isQueuedPickupWalk)
-            {
-                if (logClickDebug)
-                {
-                    Debug.Log($"[SceneItemPickups] Click ignored; player state='{player?.CurrentState}', battleActive={player?.battleActive}, isDead={player?.isDead}, isQueuedPickupWalk={isQueuedPickupWalk}.");
-                }
-                return;
-            }
+            if (!canInteract && !isQueuedPickupWalk) { return; }
 
             if (blockWhenPointerOverUI && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
             {
-                if (logClickDebug)
-                {
-                    Debug.Log("[SceneItemPickups] Click blocked by EventSystem UI.");
-                }
                 return;
             }
 
-            bool hitAny = false;
             for (int i = 0; i < interactables.Count; i++)
             {
                 ScenePickupEntry entry = interactables[i];
@@ -159,52 +145,20 @@ public class SceneItemPickups : MonoBehaviour
 
                 if (RectTransformUtility.RectangleContainsScreenPoint(entry.clickArea, Input.mousePosition, uiCamera))
                 {
-                    hitAny = true;
-
-                    if (entry.isTaken || entry.isPlayingPickupAnimation)
-                    {
-                        if (logClickDebug)
-                        {
-                            Debug.Log($"[SceneItemPickups] Hit #{i} ('{entry.itemId}'), already taken or animating.");
-                        }
-                        break;
-                    }
-
-                    if (entry.targetObject != null && !entry.targetObject.activeInHierarchy)
-                    {
-                        if (logClickDebug)
-                        {
-                            Debug.Log($"[SceneItemPickups] Hit #{i} ('{entry.itemId}'), targetObject inactive.");
-                        }
-                        break;
-                    }
+                    if (entry.isTaken || entry.isPlayingPickupAnimation) { break; }
+                    if (entry.targetObject != null && !entry.targetObject.activeInHierarchy) { break; }
 
                     Vector3 walkDest = GetWalkDestination(entry);
-
-                    if (logClickDebug)
-                    {
-                        Debug.Log($"[SceneItemPickups] Hit #{i} ('{entry.itemId}' x{entry.amount}). Walking to {walkDest} before interacting.");
-                    }
-
                     if (sceneFlow != null && player != null)
                     {
                         sceneFlow.EnqueuePickupWalk(entry, walkDest, arrivedEntry => StartCoroutine(CollectAfterAnimationRoutine(arrivedEntry)));
                     }
                     else
                     {
-                        if (logClickDebug)
-                        {
-                            Debug.LogWarning("[SceneItemPickups] sceneFlow or player missing; running pickup routine immediately.");
-                        }
                         StartCoroutine(CollectAfterAnimationRoutine(entry));
                     }
                     break;
                 }
-            }
-
-            if (!hitAny && logClickDebug)
-            {
-                Debug.Log($"[SceneItemPickups] Click at {Input.mousePosition} hit no pickup clickArea.");
             }
         }
     }
@@ -212,6 +166,9 @@ public class SceneItemPickups : MonoBehaviour
     private bool CanInteractWithPickups()
     {
         if (IsAnyPickupAnimating) { return false; }
+        if (banditEncounter == null) { banditEncounter = FindAnyObjectByType<BanditEncounterController>(); }
+        if (banditEncounter != null && banditEncounter.IsWaitingForHandover) { return false; }
+        if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueActive) { return false; }
         if (player != null && (player.isDead || player.battleActive)) { return false; }
         return player == null || player.CanInteractWithWorld;
     }
@@ -298,26 +255,14 @@ public class SceneItemPickups : MonoBehaviour
     public void TryCollect(ScenePickupEntry entry)
     {
         if (entry == null || entry.isTaken) { return; }
-        if (InventoryManager.Instance == null)
-        {
-            Debug.LogWarning("[SceneItemPickups] InventoryManager.Instance is missing.");
-            return;
-        }
+        if (InventoryManager.Instance == null) { return; }
 
         awaitingFullInventoryEntry = entry;
         bool added = InventoryManager.Instance.AddItem(entry.itemId, entry.amount);
 
         if (added)
         {
-            if (logClickDebug)
-            {
-                Debug.Log($"[SceneItemPickups] Collected '{entry.itemId}' x{entry.amount} on arrival.");
-            }
             MarkEntryTaken(entry);
-        }
-        else if (logClickDebug)
-        {
-            Debug.Log($"[SceneItemPickups] Inventory full on arrival for '{entry.itemId}' x{entry.amount}; awaiting Throw Out resolution.");
         }
     }
 
@@ -325,10 +270,6 @@ public class SceneItemPickups : MonoBehaviour
     {
         if (awaitingFullInventoryEntry != null && !awaitingFullInventoryEntry.isTaken)
         {
-            if (logClickDebug)
-            {
-                Debug.Log($"[SceneItemPickups] Marking '{awaitingFullInventoryEntry.itemId}' taken after inventory change.");
-            }
             MarkEntryTaken(awaitingFullInventoryEntry);
         }
         awaitingFullInventoryEntry = null;
@@ -414,7 +355,6 @@ public class SceneItemPickups : MonoBehaviour
             if (entry == null || entry.clickArea == null) { continue; }
 
             entry.clickArea.GetWorldCorners(gizmoCorners);
-
             Color lineColor = entry.isTaken
                 ? new Color(0.6f, 0.6f, 0.6f, 0.6f)
                 : new Color(0.15f, 0.95f, 0.45f, 0.9f);
@@ -424,12 +364,6 @@ public class SceneItemPickups : MonoBehaviour
             Gizmos.DrawLine(gizmoCorners[1], gizmoCorners[2]);
             Gizmos.DrawLine(gizmoCorners[2], gizmoCorners[3]);
             Gizmos.DrawLine(gizmoCorners[3], gizmoCorners[0]);
-
-            if (entry.walkDestination != null)
-            {
-                Gizmos.color = new Color(0.2f, 0.75f, 1f, 0.95f);
-                Gizmos.DrawWireSphere(entry.walkDestination.position, 0.2f);
-            }
         }
     }
 }

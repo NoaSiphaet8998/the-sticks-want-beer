@@ -25,15 +25,18 @@ public class BanditEncounterController : MonoBehaviour
 
     private bool entryTriggered = false;
     private Action pendingAfterDialogueAction;
-    private string activeDialogueId = "";
 
     private void OnEnable()
     {
         ResolveRefs();
+        if (fightState != null)
+        {
+            fightState.isFightFirstScene = false;
+            fightState.showHintOnEntry = false;
+        }
         if (itemSystem != null) { itemSystem.activeBanditEncounter = this; }
         if (DialogueManager.Instance != null)
         {
-            DialogueManager.Instance.OnDialogueStarted += HandleDialogueStarted;
             DialogueManager.Instance.OnDialogueEnded += HandleDialogueEnded;
         }
         if (refuseButton != null)
@@ -52,7 +55,6 @@ public class BanditEncounterController : MonoBehaviour
         }
         if (DialogueManager.Instance != null)
         {
-            DialogueManager.Instance.OnDialogueStarted -= HandleDialogueStarted;
             DialogueManager.Instance.OnDialogueEnded -= HandleDialogueEnded;
         }
     }
@@ -67,12 +69,18 @@ public class BanditEncounterController : MonoBehaviour
         {
             entryTriggered = true;
             if (player != null) { player.battleActive = false; }
-            if (fightState != null) { fightState.SetControlsChildrenActive(false); }
+            PrepareControlsForBanditDialogue();
             DialogueManager.Instance.StartDialogue(entryDialogueId);
         }
     }
 
-    private void HandleDialogueStarted(string id) => activeDialogueId = id;
+    private void PrepareControlsForBanditDialogue()
+    {
+        if (fightState == null) { return; }
+        if (fightState.cntrls != null) { fightState.cntrls.SetActive(true); }
+        fightState.SetControlsChildrenActive(false);
+        if (fightState.atkChoicePanel != null) { fightState.atkChoicePanel.SetActive(false); }
+    }
 
     private void HandleDialogueEnded(string id)
     {
@@ -89,17 +97,15 @@ public class BanditEncounterController : MonoBehaviour
             BeginHandoverWait();
             return;
         }
-
-        if (fightState != null)
-        {
-            fightState.SetControlsChildrenActive(true);
-        }
     }
 
     public void BeginHandoverWait()
     {
         IsWaitingForHandover = true;
+        PrepareControlsForBanditDialogue();
         if (handoverPromptRoot != null) { handoverPromptRoot.SetActive(true); }
+        SceneItemPickups pickups = FindAnyObjectByType<SceneItemPickups>();
+        if (pickups != null) { pickups.ApplyAllVisualStates(); }
     }
 
     public void OnRefuseClicked()
@@ -107,7 +113,7 @@ public class BanditEncounterController : MonoBehaviour
         if (!IsWaitingForHandover) { return; }
         EndHandoverWait();
         pendingAfterDialogueAction = () => fightState?.StartBattleImmediate(playerStartsFirst: true);
-        if (fightState != null) { fightState.SetControlsChildrenActive(false); }
+        PrepareControlsForBanditDialogue();
         DialogueManager.Instance?.StartDialogue(refuseDialogueId);
     }
 
@@ -119,9 +125,8 @@ public class BanditEncounterController : MonoBehaviour
         bool isNonValuable = string.Equals(itemId, "suspicious_food", StringComparison.OrdinalIgnoreCase) || !def.valuable;
         if (isNonValuable)
         {
-            // Do NOT remove the item; bandits get angry and start first
             pendingAfterDialogueAction = () => fightState?.StartBattleImmediate(playerStartsFirst: false);
-            if (fightState != null) { fightState.SetControlsChildrenActive(false); }
+            PrepareControlsForBanditDialogue();
             DialogueManager.Instance?.StartDialogue(nonValuableDialogueId);
             return true;
         }
@@ -132,7 +137,7 @@ public class BanditEncounterController : MonoBehaviour
         }
 
         pendingAfterDialogueAction = () => fightState?.TriggerImmediateSceneExit();
-        if (fightState != null) { fightState.SetControlsChildrenActive(false); }
+        PrepareControlsForBanditDialogue();
         DialogueManager.Instance?.StartDialogue(valuableDialogueId);
         return true;
     }
@@ -141,6 +146,9 @@ public class BanditEncounterController : MonoBehaviour
     {
         IsWaitingForHandover = false;
         if (handoverPromptRoot != null) { handoverPromptRoot.SetActive(false); }
+        SceneItemPickups pickups = FindAnyObjectByType<SceneItemPickups>();
+        if (pickups != null) { pickups.ApplyAllVisualStates(); }
+        FindAnyObjectByType<SceneDialogueInteractables>()?.NotifyBanditsBribedAway();
     }
 
     private void ResolveRefs()

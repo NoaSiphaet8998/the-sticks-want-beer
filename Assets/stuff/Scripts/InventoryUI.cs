@@ -72,6 +72,10 @@ public class InventoryUI : MonoBehaviour
     public UseCloseButtonGroup useCloseButtons = new UseCloseButtonGroup();
     public ExitButtonGroup exitButtonGroup = new ExitButtonGroup();
     public EquipCancelButtonGroup equipCancelButtons = new EquipCancelButtonGroup();
+    public GameObject placeCancelGroupRoot; // <-- Add this field
+
+    private bool chestModeActive = false;
+    private Action<string> onChestInspectCallback;
 
     [Header("Berry Quantity Slider Sub-Panel")]
     public GameObject berrySliderPanel;
@@ -568,8 +572,20 @@ public class InventoryUI : MonoBehaviour
             if (isWeapon) { aoeAtkText.text = $"AOE: {def.AOE}"; }
         }
 
-        DetailsButtonMode mode = ResolveButtonMode(def, itemId);
-        ApplyDetailsButtonGroup(mode);
+        if (chestModeActive)
+        {
+            SetGroupActive(useCloseButtons.groupRoot, false);
+            SetGroupActive(exitButtonGroup.groupRoot, false);
+            SetGroupActive(equipCancelButtons.groupRoot, false);
+            SetGroupActive(placeCancelGroupRoot, true);
+            onChestInspectCallback?.Invoke(itemId);
+        }
+        else
+        {
+            SetGroupActive(placeCancelGroupRoot, false);
+            DetailsButtonMode mode = ResolveButtonMode(def, itemId);
+            ApplyDetailsButtonGroup(mode);
+        }
     }
 
     private DetailsButtonMode ResolveButtonMode(ItemDefinition def, string itemId)
@@ -621,6 +637,16 @@ public class InventoryUI : MonoBehaviour
         SetGroupActive(equipCancelButtons.groupRoot, mode == DetailsButtonMode.EquipCancel);
     }
 
+    public void SetChestMode(bool active, Action<string> onInspectWhileChestOpen)
+    {
+        chestModeActive = active;
+        onChestInspectCallback = active ? onInspectWhileChestOpen : null;
+        if (!active && placeCancelGroupRoot != null)
+        {
+            placeCancelGroupRoot.SetActive(false);
+        }
+    }
+
     private void SetGroupActive(GameObject groupRoot, bool active)
     {
         if (groupRoot != null)
@@ -641,6 +667,7 @@ public class InventoryUI : MonoBehaviour
             detailMagnifiedIconImage.enabled = false;
         }
         ApplyDetailsButtonGroup(DetailsButtonMode.None);
+        SetGroupActive(placeCancelGroupRoot, false);
         if (detailsPanel != null) { detailsPanel.SetActive(false); }
     }
 

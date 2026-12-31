@@ -1,7 +1,9 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public enum PlayerActionType
 {
@@ -15,6 +17,14 @@ public class FightState : MonoBehaviour
     public Enemies ene;
     public PlayerSceneFlow sceneFlow;
     public GameObject cntrls;
+    [Tooltip("Optional explicit reference to the ATK Choice panel; auto-finds a child named 'ATK Choice' under cntrls if null.")]
+    public GameObject atkChoicePanel;
+
+    [Header("Fight-First Scene & Entry Hint")]
+    [Tooltip("True for normal fight-first scenes; leave FALSE for Bandits, Wolf King, and QTE boss scenes.")]
+    public bool isFightFirstScene = true;
+    public string normalFightHintKey = "norm_fight_hint";
+    public bool showHintOnEntry = true;
 
     [Header("Lunge & Turn Timing")]
     public float playerMoveX = 0.75f;
@@ -57,6 +67,8 @@ public class FightState : MonoBehaviour
     private bool sceneEnding = false;
     private bool victoryAdvanceReady = false;
     private bool weaponSwapLocked = false;
+    private bool waitingForHintDismissClick = false;
+    private float hintDismissUnlockTime = 0f;
 
     public bool IsTurnInProgress => turnInProgress;
     public bool IsWeaponSwapLocked => weaponSwapLocked;
@@ -64,9 +76,66 @@ public class FightState : MonoBehaviour
 
     private bool HasLivingEnemies => ene != null && ene.MobCount > 0 && !ene.AllDead;
 
+    private void ResolveAtkChoicePanel()
+    {
+        if (atkChoicePanel != null || cntrls == null) { return; }
+        Transform found = cntrls.transform.Find("ATK Choice");
+        if (found != null)
+        {
+            atkChoicePanel = found.gameObject;
+        }
+    }
+
+    private void EnsureControlsParentActive()
+    {
+        if (cntrls != null && !cntrls.activeSelf)
+        {
+            cntrls.SetActive(true);
+        }
+    }
+
+    private void HideHintPanels()
+    {
+        if (DialogueManager.Instance != null)
+        {
+            if (DialogueManager.Instance.systemHintPanel != null)
+            {
+                DialogueManager.Instance.systemHintPanel.SetActive(false);
+            }
+            if (DialogueManager.Instance.characterDialoguePanel != null)
+            {
+                DialogueManager.Instance.characterDialoguePanel.SetActive(false);
+            }
+        }
+    }
+
+    private void SetAtkChoiceActive(bool active)
+    {
+        ResolveAtkChoicePanel();
+
+        if (active)
+        {
+            EnsureControlsParentActive();
+            HideHintPanels();
+            if (atkChoicePanel != null)
+            {
+                atkChoicePanel.SetActive(true);
+            }
+        }
+        else
+        {
+            if (atkChoicePanel != null)
+            {
+                atkChoicePanel.SetActive(false);
+            }
+        }
+    }
+
     private void Start()
     {
         ResolveSceneReferences();
+        ResolveAtkChoicePanel();
+
         if (player == null) { player = FindAnyObjectByType<Player>(); }
         if (ene == null) { ene = FindAnyObjectByType<Enemies>(); }
         if (sceneFlow == null) { sceneFlow = FindAnyObjectByType<PlayerSceneFlow>(); }
@@ -96,43 +165,43 @@ public class FightState : MonoBehaviour
 
         if (!HasLivingEnemies)
         {
-            if (player != null)
-            {
-                player.battleActive = false;
-            }
-            if (cntrls != null)
-            {
-                cntrls.SetActive(false);
-            }
+            if (player != null) { player.battleActive = false; }
+            SetAtkChoiceActive(false);
             victoryAdvanceReady = true;
-            if (logFightDebug)
-            {
-                Debug.Log("[FightState] No living enemies in scene -> battle inactive, pickups & exit unlocked.");
-            }
             return;
         }
 
-        if (player != null)
+        if (player != null) { player.battleActive = true; }
+        SetAtkChoiceActive(false);
+        if (cntrls != null) { cntrls.SetActive(false); }
+        Debug.Log("HasLivingEnemies: " + HasLivingEnemies + ", ene != null: " + (ene != null) + ", ene.MobCount: " + ene.MobCount + ", ene.AllDead: " + ene.AllDead + ", victoryAdvanceReady: " + victoryAdvanceReady);
+    }
+
+    public void ShowNormalFightHintAfterEntrance()
+    {
+        if (sceneEnding || (player != null && player.isDead)) { return; }
+        if (!isFightFirstScene || !showHintOnEntry || !HasLivingEnemies) { return; }
+
+        EnsureControlsParentActive();
+        SetAtkChoiceActive(false);
+
+        if (!string.IsNullOrEmpty(normalFightHintKey) &&
+            DialogueManager.Instance != null &&
+            DialogueManager.Instance.HasDialogue(normalFightHintKey))
         {
-            player.battleActive = true;
+            DialogueManager.Instance.StartDialogue(normalFightHintKey);
         }
 
-        if (sceneFlow != null && sceneFlow.battleOnlyScene)
-        {
-            if (cntrls != null) { cntrls.SetActive(false); }
-            if (logFightDebug)
-            {
-                Debug.Log("[FightState] battleOnlyScene=true -> keeping cntrls hidden until entrance & battle walk complete.");
-            }
-        }
-        else if (cntrls != null)
-        {
-            cntrls.SetActive(true);
-            if (logFightDebug)
-            {
-                Debug.Log("[FightState] Start -> cntrls enabled.");
-            }
-        }
+        waitingForHintDismissClick = true;
+        hintDismissUnlockTime = Time.unscaledTime + 0.15f;
+    }
+
+    public void ActivateControlsAfterEntrance()
+    {
+        if (sceneEnding || (player != null && player.isDead)) { return; }
+        if (!isFightFirstScene || !HasLivingEnemies) { return; }
+        if (player != null) { player.battleActive = true; }
+        ShowNormalFightHintAfterEntrance();
     }
 
     public void StartBattleAfterWalk()
@@ -145,10 +214,13 @@ public class FightState : MonoBehaviour
             return;
         }
         if (player != null) { player.battleActive = true; }
-        if (cntrls != null) { cntrls.SetActive(true); }
-        if (logFightDebug)
+        if (isFightFirstScene)
         {
-            Debug.Log("[FightState] StartBattleAfterWalk -> battle ready, cntrls enabled.");
+            ShowNormalFightHintAfterEntrance();
+        }
+        else
+        {
+            SetAtkChoiceActive(true);
         }
     }
 
@@ -162,8 +234,44 @@ public class FightState : MonoBehaviour
         }
     }
 
+    private bool IsClickOnSelectableButton(Vector2 screenPos)
+    {
+        if (EventSystem.current == null) { return false; }
+        PointerEventData ped = new PointerEventData(EventSystem.current) { position = screenPos };
+        List<RaycastResult> hits = new List<RaycastResult>();
+        EventSystem.current.RaycastAll(ped, hits);
+        for (int i = 0; i < hits.Count; i++)
+        {
+            if (hits[i].gameObject != null && hits[i].gameObject.GetComponentInParent<Selectable>() != null)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void Update()
     {
+        if (waitingForHintDismissClick && !sceneEnding && (player == null || !player.isDead))
+        {
+            if (Time.unscaledTime >= hintDismissUnlockTime && Input.GetMouseButtonDown(0))
+            {
+                bool bookBlocking = MemoryBookUI.IsBlockingWorldClick();
+                InventoryUI invUi = FindAnyObjectByType<InventoryUI>();
+                bool invBlocking = invUi != null && invUi.IsBlockingOverlayOpen;
+
+                if (!bookBlocking && !invBlocking && !IsClickOnSelectableButton(Input.mousePosition))
+                {
+                    waitingForHintDismissClick = false;
+                    if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueActive)
+                    {
+                        DialogueManager.Instance.ForceCloseDialogue();
+                    }
+                    SetAtkChoiceActive(true);
+                }
+            }
+        }
+
         if (!victoryAdvanceReady || sceneEnding) { return; }
         if (player != null && (player.isDead || player.battleActive)) { return; }
 
@@ -171,19 +279,11 @@ public class FightState : MonoBehaviour
         {
             if (blockWhenOverUI && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
             {
-                if (logFightDebug)
-                {
-                    Debug.Log("[FightState] Victory exit click blocked by EventSystem UI.");
-                }
                 return;
             }
 
             if (IsClickInAllowedRightRegion(Input.mousePosition))
             {
-                if (logFightDebug)
-                {
-                    Debug.Log($"[FightState] Victory exit click accepted at {Input.mousePosition}. Starting exit sequence.");
-                }
                 BeginVictoryExitSequence();
             }
         }
@@ -201,24 +301,10 @@ public class FightState : MonoBehaviour
                 ? doorExitCamera
                 : (sceneFlow != null ? sceneFlow.doorExitCamera : null);
 
-            if (targetDoor == null)
-            {
-                if (logFightDebug) { Debug.LogWarning("[FightState] Door mode active, but doorExitRect is NULL."); }
-                return false;
-            }
-            if (!targetDoor.gameObject.activeInHierarchy)
-            {
-                if (logFightDebug) { Debug.LogWarning($"[FightState] doorExitRect '{targetDoor.name}' is inactive."); }
-                return false;
-            }
+            if (targetDoor == null || !targetDoor.gameObject.activeInHierarchy) { return false; }
 
             Camera resolvedCam = PlayerSceneFlow.ResolveCanvasCamera(targetDoor, cam);
-            bool hit = RectTransformUtility.RectangleContainsScreenPoint(targetDoor, screenPos, resolvedCam);
-            if (!hit && logFightDebug)
-            {
-                Debug.Log($"[FightState] Door click missed '{targetDoor.name}' at screenPos={screenPos}, cam={(resolvedCam != null ? resolvedCam.name : "null (Overlay)")}, rectSize={targetDoor.rect.size}.");
-            }
-            return hit;
+            return RectTransformUtility.RectangleContainsScreenPoint(targetDoor, screenPos, resolvedCam);
         }
 
         if (Screen.width <= 0 || Screen.height <= 0) { return false; }
@@ -243,21 +329,18 @@ public class FightState : MonoBehaviour
 
     private void BeginVictoryExitSequence()
     {
+        Controls ctrls = FindAnyObjectByType<Controls>();
+        ctrls?.ReleasePinnedHintOnSceneExit();
         sceneEnding = true;
         victoryAdvanceReady = false;
-        if (player != null)
-        {
-            player.battleActive = false;
-        }
+        waitingForHintDismissClick = false;
+        if (player != null) { player.battleActive = false; }
 
         int targetIndex = nextSceneIndexOverride >= 0
             ? nextSceneIndexOverride
             : SceneManager.GetActiveScene().buildIndex + 1;
 
-        if (targetIndex >= SceneManager.sceneCountInBuildSettings)
-        {
-            targetIndex = 0;
-        }
+        if (targetIndex >= SceneManager.sceneCountInBuildSettings) { targetIndex = 0; }
 
         if (sceneFlow != null && player != null)
         {
@@ -265,10 +348,6 @@ public class FightState : MonoBehaviour
         }
         else
         {
-            if (logFightDebug)
-            {
-                Debug.LogWarning("[FightState] No PlayerSceneFlow found; loading next scene directly.");
-            }
             SceneManager.LoadScene(targetIndex);
         }
     }
@@ -276,11 +355,8 @@ public class FightState : MonoBehaviour
     public void ExecutePlayerAction(PlayerActionType actionType, int targetId = 0)
     {
         if (!HasLivingEnemies || turnInProgress || sceneEnding || (player != null && player.isDead)) { return; }
+        waitingForHintDismissClick = false;
         LockWeaponSwap($"PlayerAction({actionType})");
-        if (logFightDebug)
-        {
-            Debug.Log($"[FightState] ExecutePlayerAction({actionType}, targetId={targetId}).");
-        }
         StartCoroutine(RunTurnCycle(actionType, targetId));
     }
 
@@ -294,10 +370,7 @@ public class FightState : MonoBehaviour
     private IEnumerator RunTurnCycle(PlayerActionType actionType, int targetId)
     {
         turnInProgress = true;
-        if (cntrls != null)
-        {
-            cntrls.SetActive(false);
-        }
+        SetAtkChoiceActive(false);
 
         if (player != null)
         {
@@ -308,10 +381,7 @@ public class FightState : MonoBehaviour
             {
                 if (actionType == PlayerActionType.AOE)
                 {
-                    for (int idx = 0; idx < ene.MobCount; idx++)
-                    {
-                        ene.Hurt(idx, player.dmgAOE);
-                    }
+                    for (int idx = 0; idx < ene.MobCount; idx++) { ene.Hurt(idx, player.dmgAOE); }
                 }
                 else
                 {
@@ -329,10 +399,7 @@ public class FightState : MonoBehaviour
             }
         }
 
-        if (betweenTurnsPause > 0f)
-        {
-            yield return new WaitForSeconds(betweenTurnsPause);
-        }
+        if (betweenTurnsPause > 0f) { yield return new WaitForSeconds(betweenTurnsPause); }
 
         if (ene != null && player != null && !player.isDead)
         {
@@ -350,71 +417,51 @@ public class FightState : MonoBehaviour
             }
         }
 
-        if (player != null && !player.isDead && !sceneEnding)
-        {
-            EnemyTurnOver();
-        }
+        if (player != null && !player.isDead && !sceneEnding) { EnemyTurnOver(); }
         turnInProgress = false;
     }
 
     private void HandleVictory()
     {
-        if (logFightDebug)
-        {
-            Debug.Log("[FightState] HandleVictory -> battle won, pickups unlocked, waiting for exit click.");
-        }
-        if (cntrls != null)
-        {
-            cntrls.SetActive(false);
-        }
-        if (ene != null)
-        {
-            ene.HideEmptyHeartDisplays();
-        }
+        waitingForHintDismissClick = false;
+        SetAtkChoiceActive(false);
+        if (ene != null) { ene.HideEmptyHeartDisplays(); }
         if (player != null)
         {
             player.battleActive = false;
             player.SetState(PlayerFlowState.Waiting);
         }
-        if (sceneFlow != null)
-        {
-            sceneFlow.NotifyBattleEnded();
-        }
+        if (sceneFlow != null) { sceneFlow.NotifyBattleEnded(); }
+        SceneItemPickups pickups = FindAnyObjectByType<SceneItemPickups>();
+        if (pickups != null) { pickups.ApplyAllVisualStates(); }
         victoryAdvanceReady = true;
+        FindAnyObjectByType<SceneDialogueInteractables>()?.NotifyBanditsDefeatedByFight();
+        Debug.Log("HasLivingEnemies: " + HasLivingEnemies + ", ene != null: " + (ene != null) + ", ene.MobCount: " + ene.MobCount + ", ene.AllDead: " + ene.AllDead + ", victoryAdvanceReady: "+ victoryAdvanceReady);
     }
 
     private void HandleDefeat()
     {
         if (sceneEnding) { return; }
         sceneEnding = true;
-
-        if (cntrls != null)
-        {
-            cntrls.SetActive(false);
-        }
+        waitingForHintDismissClick = false;
+        SetAtkChoiceActive(false);
 
         if (uiToDisableOnEnd != null)
         {
             foreach (GameObject uiObj in uiToDisableOnEnd)
             {
-                if (uiObj != null)
-                {
-                    uiObj.SetActive(false);
-                }
+                if (uiObj != null) { uiObj.SetActive(false); }
             }
         }
 
-        if (player == null)
-        {
-            SceneManager.LoadScene(defeatSceneIndex);
-        }
+        if (player == null) { SceneManager.LoadScene(defeatSceneIndex); }
     }
 
     public void EnemyTurnOver()
     {
-        if (cntrls != null && !sceneEnding && HasLivingEnemies && (player == null || !player.isDead))
+        if (!sceneEnding && HasLivingEnemies && (player == null || !player.isDead))
         {
-            cntrls.SetActive(true);
+            SetAtkChoiceActive(true);
         }
     }
 
@@ -427,7 +474,7 @@ public class FightState : MonoBehaviour
     private IEnumerator RunEnemyOnlyTurn()
     {
         turnInProgress = true;
-        if (cntrls != null) { cntrls.SetActive(false); }
+        SetAtkChoiceActive(false);
 
         if (ene != null && player != null && !player.isDead)
         {
@@ -445,10 +492,7 @@ public class FightState : MonoBehaviour
             }
         }
 
-        if (player != null && !player.isDead && !sceneEnding)
-        {
-            EnemyTurnOver();
-        }
+        if (player != null && !player.isDead && !sceneEnding) { EnemyTurnOver(); }
         turnInProgress = false;
     }
 
@@ -466,19 +510,11 @@ public class FightState : MonoBehaviour
                 foundControls.BindSceneReferences();
             }
         }
+        ResolveAtkChoicePanel();
     }
 
-    public void CompleteBattleVictory()
-    {
-        if (sceneEnding) { return; }
-        HandleVictory();
-    }
-
-    public void TriggerImmediateSceneExit()
-    {
-        if (sceneEnding) { return; }
-        BeginVictoryExitSequence();
-    }
+    public void CompleteBattleVictory() { if (!sceneEnding) { HandleVictory(); } }
+    public void TriggerImmediateSceneExit() { if (!sceneEnding) { BeginVictoryExitSequence(); } }
 
     public void StartBattleImmediate(bool playerStartsFirst)
     {
@@ -488,6 +524,7 @@ public class FightState : MonoBehaviour
         victoryAdvanceReady = false;
         weaponSwapLocked = false;
         turnInProgress = false;
+        waitingForHintDismissClick = false;
 
         if (player != null)
         {
@@ -501,15 +538,7 @@ public class FightState : MonoBehaviour
             return;
         }
 
-        if (cntrls == null && logFightDebug)
-        {
-            Debug.LogWarning("[FightState] StartBattleImmediate: cntrls is NULL.");
-        }
-
-        if (playerStartsFirst)
-        {
-            SetControlsChildrenActive(true);
-        }
+        if (playerStartsFirst) { SetControlsChildrenActive(true); }
         else
         {
             SetControlsChildrenActive(false);
@@ -520,16 +549,20 @@ public class FightState : MonoBehaviour
     public void SetControlsChildrenActive(bool active)
     {
         if (cntrls == null) { return; }
-        if (!cntrls.activeSelf) { cntrls.SetActive(true); }
+        if (active) { EnsureControlsParentActive(); }
+
+        ResolveAtkChoicePanel();
+        if (atkChoicePanel != null)
+        {
+            SetAtkChoiceActive(active);
+            return;
+        }
 
         Transform root = cntrls.transform;
         for (int i = 0; i < root.childCount; i++)
         {
             Transform child = root.GetChild(i);
-            if (child != null)
-            {
-                child.gameObject.SetActive(active);
-            }
+            if (child != null) { child.gameObject.SetActive(active); }
         }
     }
 
@@ -551,22 +584,13 @@ public class FightState : MonoBehaviour
         Vector3 topRight = cam.ViewportToWorldPoint(new Vector3(1f, maxY, zDepth));
         Vector3 bottomRight = cam.ViewportToWorldPoint(new Vector3(1f, minY, zDepth));
 
-        bottomLeft.z = 0f;
-        topLeft.z = 0f;
-        topRight.z = 0f;
-        bottomRight.z = 0f;
+        bottomLeft.z = topLeft.z = topRight.z = bottomRight.z = 0f;
 
         Color zoneColor = victoryAdvanceReady ? new Color(0.2f, 1f, 0.4f, 0.85f) : new Color(0f, 0.85f, 1f, 0.65f);
         Gizmos.color = zoneColor;
-
         Gizmos.DrawLine(bottomLeft, topLeft);
         Gizmos.DrawLine(topLeft, topRight);
         Gizmos.DrawLine(topRight, bottomRight);
         Gizmos.DrawLine(bottomRight, bottomLeft);
-
-        Vector3 center = (bottomLeft + topRight) * 0.5f;
-        Vector3 size = new Vector3(Mathf.Abs(topRight.x - bottomLeft.x), Mathf.Abs(topRight.y - bottomLeft.y), 0.01f);
-        Gizmos.color = new Color(zoneColor.r, zoneColor.g, zoneColor.b, 0.15f);
-        Gizmos.DrawCube(center, size);
     }
 }

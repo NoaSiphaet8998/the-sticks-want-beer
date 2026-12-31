@@ -46,6 +46,10 @@ public class SceneDialogueInteractables : MonoBehaviour
     public Player player;
     public PlayerSceneFlow sceneFlow;
 
+    [Header("Bandit Gate (Optional)")]
+    [Tooltip("If true, interactables stay locked until the bandits are defeated in combat (NOT when bribed).")]
+    public bool requireBanditFightVictory = false;
+
     [Header("Optional Auto-Start Hint On Scene Entry")]
     [Tooltip("If set, plays this dialogue ID automatically once the scene entrance finishes (e.g. 'bedroom_door_hint').")]
     public string autoStartDialogueIdOnEntry = "";
@@ -63,11 +67,40 @@ public class SceneDialogueInteractables : MonoBehaviour
 
     private readonly Vector3[] gizmoCorners = new Vector3[4];
     private bool autoStartTriggered = false;
+    private BanditEncounterController banditEncounter;
+
+    public bool BanditsDefeatedByFight { get; private set; }
+    public bool BanditsBribedAway { get; private set; }
+
+    public void NotifyBanditsDefeatedByFight()
+    {
+        BanditsDefeatedByFight = true;
+        SceneItemPickups pickups = FindAnyObjectByType<SceneItemPickups>();
+        if (pickups != null) { pickups.ApplyAllVisualStates(); }
+    }
+
+    public void NotifyBanditsBribedAway()
+    {
+        BanditsBribedAway = true;
+        BanditsDefeatedByFight = false;
+        SceneItemPickups pickups = FindAnyObjectByType<SceneItemPickups>();
+        if (pickups != null) { pickups.ApplyAllVisualStates(); }
+    }
+
+    public bool IsBanditGateBlocking()
+    {
+        if (banditEncounter == null) { banditEncounter = FindAnyObjectByType<BanditEncounterController>(); }
+        if (banditEncounter != null && banditEncounter.IsWaitingForHandover) { return true; }
+        if (BanditsBribedAway) { return true; }
+        if (requireBanditFightVictory && !BanditsDefeatedByFight) { return true; }
+        return false;
+    }
 
     private void OnEnable()
     {
         if (player == null) { player = FindAnyObjectByType<Player>(); }
         if (sceneFlow == null) { sceneFlow = FindAnyObjectByType<PlayerSceneFlow>(); }
+        if (banditEncounter == null) { banditEncounter = FindAnyObjectByType<BanditEncounterController>(); }
         if (DialogueManager.Instance != null)
         {
             DialogueManager.Instance.OnDialogueEvent += HandleDialogueEvent;
@@ -86,10 +119,13 @@ public class SceneDialogueInteractables : MonoBehaviour
     {
         if (player == null) { player = FindAnyObjectByType<Player>(); }
         if (sceneFlow == null) { sceneFlow = FindAnyObjectByType<PlayerSceneFlow>(); }
+        if (banditEncounter == null) { banditEncounter = FindAnyObjectByType<BanditEncounterController>(); }
     }
 
     private void Update()
     {
+        if (IsBanditGateBlocking()) { return; }
+
         bool entranceDone = sceneFlow == null || sceneFlow.EntranceComplete;
         if (!autoStartTriggered && entranceDone && !string.IsNullOrEmpty(autoStartDialogueIdOnEntry))
         {
@@ -123,11 +159,6 @@ public class SceneDialogueInteractables : MonoBehaviour
                 Camera cam = PlayerSceneFlow.ResolveCanvasCamera(entry.clickArea, uiCamera);
                 if (RectTransformUtility.RectangleContainsScreenPoint(entry.clickArea, Input.mousePosition, cam))
                 {
-                    if (logInteractableDebug)
-                    {
-                        Debug.Log($"[SceneDialogueInteractables] Clicked '{entry.label}' -> dialogue '{entry.dialogueId}'.");
-                    }
-
                     entry.hasTriggered = true;
 
                     Vector3 dest = entry.standLocation != null
@@ -177,10 +208,6 @@ public class SceneDialogueInteractables : MonoBehaviour
                 {
                     entry.npcAnimator.enabled = true;
                     entry.npcAnimator.Play(anim.animatorStateName, 0, 0f);
-                    if (logInteractableDebug)
-                    {
-                        Debug.Log($"[SceneDialogueInteractables] Played '{anim.animatorStateName}' on '{entry.label}'.");
-                    }
                 }
             }
         }
@@ -192,24 +219,14 @@ public class SceneDialogueInteractables : MonoBehaviour
 
         foreach (DialogueInteractableEntry entry in interactables)
         {
-            if (entry == null) { continue; }
+            if (entry == null || entry.clickArea == null) { continue; }
 
-            if (entry.clickArea != null)
-            {
-                entry.clickArea.GetWorldCorners(gizmoCorners);
-                Gizmos.color = new Color(0.25f, 0.75f, 1f, 0.9f);
-                Gizmos.DrawLine(gizmoCorners[0], gizmoCorners[1]);
-                Gizmos.DrawLine(gizmoCorners[1], gizmoCorners[2]);
-                Gizmos.DrawLine(gizmoCorners[2], gizmoCorners[3]);
-                Gizmos.DrawLine(gizmoCorners[3], gizmoCorners[0]);
-            }
-
-            if (entry.walkToNpcBeforeTalking)
-            {
-                Vector3 standPos = entry.standLocation != null ? entry.standLocation.position : entry.standPosition;
-                Gizmos.color = new Color(1f, 0.85f, 0.2f, 0.95f);
-                Gizmos.DrawWireSphere(standPos, 10f);
-            }
+            entry.clickArea.GetWorldCorners(gizmoCorners);
+            Gizmos.color = new Color(0.25f, 0.75f, 1f, 0.9f);
+            Gizmos.DrawLine(gizmoCorners[0], gizmoCorners[1]);
+            Gizmos.DrawLine(gizmoCorners[1], gizmoCorners[2]);
+            Gizmos.DrawLine(gizmoCorners[2], gizmoCorners[3]);
+            Gizmos.DrawLine(gizmoCorners[3], gizmoCorners[0]);
         }
     }
 }

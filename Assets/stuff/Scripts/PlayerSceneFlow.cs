@@ -159,6 +159,7 @@ public class PlayerSceneFlow : MonoBehaviour
 
         if (fightState != null && fightState.IsHandlingVictoryExit) { return; }
         if (MemoryBookUI.IsBlockingWorldClick()) { return; }
+        ChestUI activeChest = FindAnyObjectByType<ChestUI>(); if (activeChest != null && activeChest.IsBlockingPlayerActions) { return; }
 
         if (Input.GetMouseButtonDown(0))
         {
@@ -300,9 +301,19 @@ public class PlayerSceneFlow : MonoBehaviour
         }
         yield return StartCoroutine(player.ExecutePresetRoutine(PlayerFlowState.Entrance, entrancePreset));
         entranceComplete = true;
+
         if (logFlowDebug)
         {
             Debug.Log($"[PlayerSceneFlow] [1: Entrance] Finished entrance at {player.transform.position}.");
+        }
+
+        if (fightState != null && fightState.isFightFirstScene && HasActiveCombatInScene)
+        {
+            fightState.ActivateControlsAfterEntrance();
+            if (scenePickups != null)
+            {
+                scenePickups.ApplyAllVisualStates();
+            }
         }
 
         if (battleOnlyScene && HasActiveCombatInScene)

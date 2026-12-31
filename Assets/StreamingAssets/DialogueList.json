@@ -1139,6 +1139,42 @@
           "memorySpeakerId": "bandit_2"
         }
       ]
+    },
+    {
+      "id": "norm_fight_hint",
+      "lines": [
+        {
+          "type": "hint",
+          "text": "Enemies are ahead!",
+          "recordInMemory": false,
+          "memoryId": "",
+          "memorySpeakerId": ""
+        }
+      ]
+    },
+    {
+      "id": "qte_fight_hint",
+      "lines": [
+        {
+          "type": "hint",
+          "text": "Careful! Block the enemy's attacks at the right moment!",
+          "recordInMemory": false,
+          "memoryId": "",
+          "memorySpeakerId": ""
+        }
+      ]
+    },
+    {
+      "id": "qte_win_hint",
+      "lines": [
+        {
+          "type": "hint",
+          "text": "Whew! Seems like you won.",
+          "recordInMemory": false,
+          "memoryId": "",
+          "memorySpeakerId": ""
+        }
+      ]
     }
   ]
 }

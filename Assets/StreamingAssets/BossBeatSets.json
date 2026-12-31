@@ -2,9 +2,9 @@
   "sets": [
     {
       "setId": "boss_1_loop",
-      "bpm": 120,
+      "bpm": 30,
       "travelBeats": 3.0,
-      "loop": true,
+      "loop": false,
       "beats": [
         {
           "beat": 0,
@@ -20,7 +20,7 @@
         },
         {
           "beat": 2,
-          "lane": 2,
+          "lane": 0,
           "spriteKey": "slash",
           "playAttackAnim": true
         },
@@ -38,31 +38,31 @@
         },
         {
           "beat": 5,
-          "lane": 2,
+          "lane": 1,
           "spriteKey": "slash",
           "playAttackAnim": false
         },
         {
           "beat": 6,
-          "lane": 1,
+          "lane": 0,
           "spriteKey": "slash",
           "playAttackAnim": false
         },
         {
           "beat": 7,
-          "lane": 0,
+          "lane": 1,
           "spriteKey": "slash",
           "playAttackAnim": true
         },
         {
           "beat": 8,
-          "lane": 1,
+          "lane": 0,
           "spriteKey": "slash",
           "playAttackAnim": false
         },
         {
           "beat": 9,
-          "lane": 2,
+          "lane": 1,
           "spriteKey": "slash",
           "playAttackAnim": true
         },
@@ -74,13 +74,13 @@
         },
         {
           "beat": 11,
-          "lane": 2,
+          "lane": 1,
           "spriteKey": "slash",
           "playAttackAnim": true
         },
         {
           "beat": 12,
-          "lane": 1,
+          "lane": 0,
           "spriteKey": "slash",
           "playAttackAnim": false
         },
@@ -92,7 +92,7 @@
         },
         {
           "beat": 14,
-          "lane": 2,
+          "lane": 1,
           "spriteKey": "slash",
           "playAttackAnim": true
         }

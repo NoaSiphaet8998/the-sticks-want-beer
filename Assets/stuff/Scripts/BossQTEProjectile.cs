@@ -17,11 +17,11 @@ public class BossQTEProjectile : MonoBehaviour
     public RectTransform clickRect;
     public Camera clickCamera;
 
-    private float elapsed;
     private float startY;
     private bool missedToPlayer;
     private bool frozen;
     private bool resolved;
+    private float moveSpeedX;
 
     public bool IsResolved => resolved;
     public bool IsDivingToPlayer => missedToPlayer;
@@ -54,6 +54,7 @@ public class BossQTEProjectile : MonoBehaviour
         missDiveSpeed = Mathf.Max(1f, diveSpeed);
         damageOnMiss = missDamage;
         clickCamera = cam;
+        moveSpeedX = Mathf.Abs(spawnX - targetLineX) / Mathf.Max(0.05f, duration);
 
         if (spriteRenderer == null) { spriteRenderer = GetComponentInChildren<SpriteRenderer>(); }
         if (clickRect == null) { clickRect = GetComponentInChildren<RectTransform>(); }
@@ -61,7 +62,6 @@ public class BossQTEProjectile : MonoBehaviour
 
         transform.position = new Vector3(spawnX, startY, transform.position.z);
         transform.rotation = Quaternion.identity;
-        elapsed = 0f;
         missedToPlayer = false;
         frozen = false;
         resolved = false;
@@ -125,18 +125,26 @@ public class BossQTEProjectile : MonoBehaviour
         frozen = true;
     }
 
+    private bool IsPausedByOverlays()
+    {
+        if (MemoryBookUI.IsBlockingWorldClick()) { return true; }
+
+        InventoryUI invUi = FindAnyObjectByType<InventoryUI>();
+        return invUi != null && invUi.IsBlockingOverlayOpen;
+    }
+
     private void Update()
     {
         if (resolved || frozen) { return; }
+        if (IsPausedByOverlays()) { return; }
 
         if (!missedToPlayer)
         {
-            elapsed += Time.deltaTime;
-            float t = elapsed / travelDuration;
-            float x = Mathf.Lerp(spawnX, targetLineX, t);
-            transform.position = new Vector3(x, startY, transform.position.z);
+            float nextX = transform.position.x - moveSpeedX * Time.deltaTime;
+            transform.position = new Vector3(nextX, startY, transform.position.z);
 
-            if (x < targetLineX - missPastOffset)
+            float missThresholdX = targetLineX - missPastOffset;
+            if (nextX < missThresholdX)
             {
                 missedToPlayer = true;
                 Vector3 dir = (playerMissDestination - transform.position).normalized;
